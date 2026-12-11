@@ -12,8 +12,17 @@ from filings_rag.embeddings import Embedder
 
 
 def connect(database_url: str) -> psycopg.Connection:
+    """Connect to any Postgres 13+ with pgvector available: Docker, Postgres.app, Neon..."""
     conn = psycopg.connect(database_url, autocommit=True)
-    conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
+    try:
+        conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
+    except psycopg.Error as exc:
+        conn.close()
+        raise RuntimeError(
+            "This Postgres server does not have the pgvector extension available. Use a "
+            "server that includes it (the docker compose image, Postgres.app, Neon) or "
+            "install it: https://github.com/pgvector/pgvector#installation"
+        ) from exc
     register_vector(conn)
     return conn
 

@@ -55,11 +55,27 @@ make install                # package, dev tools and the local embedding model
 cp .env.example .env        # set SEC_USER_AGENT and ANTHROPIC_API_KEY
 make test                   # unit tests (integration tests run when DATABASE_URL is set)
 
-make db-up                  # Postgres with pgvector on localhost:5432
+make db-up                  # Postgres with pgvector on localhost:5432 (or see below)
 make load                   # index the frozen eval corpus (12 filings) with embeddings
 make eval-retrieval         # recall@5 and MRR on the golden set; free
 make eval                   # answers, scores and judge; uses the Anthropic API
 ```
+
+### Without Docker
+
+Any Postgres 13 or later with the [pgvector](https://github.com/pgvector/pgvector) extension
+works; set `DATABASE_URL` in `.env` and skip `make db-up`. Two options that need no Docker:
+
+- **Postgres.app (macOS):** download from [postgresapp.com](https://postgresapp.com/downloads.html)
+  (pick the release that supports your macOS version; recent releases include pgvector),
+  start the server, then run `createdb filings` and set
+  `DATABASE_URL=postgresql://localhost:5432/filings`.
+- **Neon (hosted, free tier):** create a project at [neon.tech](https://neon.tech), copy its
+  connection string and set `DATABASE_URL=postgresql://...neon.tech/neondb?sslmode=require`.
+
+`make load` enables the extension itself and gives a clear error if the server lacks it.
+Integration tests run against the same server when `DATABASE_URL` is exported in your shell;
+they create and drop a temporary database, so they need a role that can create databases.
 
 To ingest other companies or years:
 
