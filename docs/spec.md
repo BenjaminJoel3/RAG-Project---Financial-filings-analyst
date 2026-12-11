@@ -50,7 +50,7 @@ end.
   chunk each.
 - **Index:** Postgres with pgvector and full-text search, plus a facts table for XBRL values.
 - **Embeddings and reranker:** open-source models run locally.
-- **Agent:** a frontier LLM with tool use, called through its API, with three read-only tools: `search_filings` (metadata filters,
+- **Agent:** Claude Opus 5.5 through the Anthropic API, with three read-only tools: `search_filings` (metadata filters,
   BM25 plus vector, rerank), `get_facts` (reported XBRL values), `calculate` (deterministic).
 - **Guards:** input (length, rate limit, injection screening) and output (numeric grounding,
   no-advice check, disclaimer).
@@ -84,8 +84,8 @@ decision log and audit log are maintained.
 
 ## Cost
 
-Estimated $0.06 per question on a frontier model priced at $4 / $20 per million input /
-output tokens (about 10,000 tokens in, 800 out) and about $12 per full eval run. Levers in
+Estimated $0.06 per question on Claude Opus 5.5 at $4 / $20 per million input / output
+tokens (about 10,000 tokens in, 800 out) and about $12 per full eval run. Levers in
 order: prompt caching, metadata filters, a 6,000 token context budget, facts before text,
-reasoning-effort tuning, a measured experiment routing to a cheaper model, and batch
-processing for judge calls.
+effort tuning, a measured experiment routing to Claude Sonnet 5.5, and the Message
+Batches API for judge calls.
