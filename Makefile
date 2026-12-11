@@ -1,7 +1,7 @@
 .PHONY: install db-up load golden test eval-retrieval eval baseline
 
 install:
-	pip install -e ".[dev,embeddings]"
+	pip install -e ".[dev]"
 
 db-up:
 	docker compose up -d db

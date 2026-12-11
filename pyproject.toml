@@ -14,12 +14,12 @@ dependencies = [
   "pgvector>=0.3",
   "numpy>=1.26",
   "anthropic>=2.20",
+  # ONNX embeddings without PyTorch: installs on Intel and Apple Silicon Macs, Linux, Windows.
+  "fastembed>=0.5",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
-# Local embedding model; large download (PyTorch), so kept optional.
-embeddings = ["sentence-transformers>=3.0"]
 
 [build-system]
 requires = ["hatchling"]

@@ -1,8 +1,9 @@
 """Text embeddings for retrieval.
 
-The default is a small open-source model run locally, so indexing and search cost nothing
-per call. A deterministic hashing embedder stands in for it in tests and CI, where
-downloading model weights would be slow.
+The default is a small open-source model (BGE-small) run locally through ONNX Runtime, so
+indexing and search cost nothing per call and no PyTorch install is needed. A
+deterministic hashing embedder stands in for it in tests and CI, where downloading model
+weights would be slow.
 """
 
 from __future__ import annotations
@@ -25,29 +26,34 @@ class Embedder(Protocol):
     def embed_query(self, text: str) -> np.ndarray: ...
 
 
-class SentenceTransformerEmbedder:
-    def __init__(self, model_name: str = "BAAI/bge-small-en-v1.5", batch_size: int = 32) -> None:
-        try:
-            from sentence_transformers import SentenceTransformer
-        except ImportError as exc:  # pragma: no cover - depends on optional extra
-            raise ImportError(
-                'Install the embeddings extra: pip install -e ".[embeddings]"'
-            ) from exc
-        self._model = SentenceTransformer(model_name)
+class FastEmbedEmbedder:
+    """Open-source embedding model run locally through ONNX Runtime (no PyTorch).
+
+    The model (about 70 MB for BGE-small) downloads on first use and is cached.
+    """
+
+    def __init__(self, model_name: str = "BAAI/bge-small-en-v1.5", batch_size: int = 64) -> None:
+        from fastembed import TextEmbedding
+
+        self._model = TextEmbedding(model_name)
         self._batch_size = batch_size
         self._query_prefix = BGE_QUERY_INSTRUCTION if "bge" in model_name.lower() else ""
-        self.dimension = int(self._model.get_sentence_embedding_dimension())
+        self.dimension = int(self._encode(["dimension probe"]).shape[1])
+
+    def _encode(self, texts: list[str]) -> np.ndarray:
+        vectors = np.asarray(
+            list(self._model.embed(texts, batch_size=self._batch_size)), dtype=np.float32
+        )
+        norms = np.linalg.norm(vectors, axis=1, keepdims=True)
+        return vectors / np.where(norms == 0, 1, norms)
 
     def embed_documents(self, texts: list[str]) -> np.ndarray:
-        return self._model.encode(
-            texts,
-            batch_size=self._batch_size,
-            normalize_embeddings=True,
-            show_progress_bar=len(texts) > 200,
-        )
+        if not texts:
+            return np.zeros((0, self.dimension), dtype=np.float32)
+        return self._encode(texts)
 
     def embed_query(self, text: str) -> np.ndarray:
-        return self._model.encode(self._query_prefix + text, normalize_embeddings=True)
+        return self._encode([self._query_prefix + text])[0]
 
 
 class HashingEmbedder:
@@ -74,4 +80,4 @@ class HashingEmbedder:
 def make_embedder(name: str) -> Embedder:
     if name == "hashing":
         return HashingEmbedder()
-    return SentenceTransformerEmbedder(name)
+    return FastEmbedEmbedder(name)
