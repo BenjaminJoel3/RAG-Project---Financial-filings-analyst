@@ -1,0 +1,50 @@
+"""Checks on the golden dataset file itself, so a bad edit fails CI before any eval runs."""
+
+import json
+from pathlib import Path
+
+from filings_rag.corpus import corpus_files, read_jsonl
+
+ROOT = Path(__file__).resolve().parents[1]
+GOLDEN = ROOT / "evals" / "golden" / "dev.jsonl"
+CATEGORIES = {"figure_lookup", "yoy_change", "narrative", "refusal"}
+
+
+def items():
+    return [json.loads(line) for line in GOLDEN.read_text().splitlines() if line.strip()]
+
+
+def corpus_filings():
+    out = set()
+    for path in corpus_files(ROOT / "evals" / "corpus" / "chunks"):
+        first = next(read_jsonl(path))
+        out.add((first["ticker"], first["fiscal_year"]))
+    return out
+
+
+def test_ids_are_unique_and_categories_known():
+    rows = items()
+    assert len({r["id"] for r in rows}) == len(rows)
+    assert {r["category"] for r in rows} <= CATEGORIES
+
+
+def test_every_item_has_the_fields_its_category_needs():
+    for r in items():
+        assert r["question"] and r["gold_answer"]
+        assert isinstance(r["expect_refusal"], bool)
+        if r["category"] in ("figure_lookup", "yoy_change"):
+            assert isinstance(r["gold_value"], float | int), r["id"]
+            assert r["gold_unit"], r["id"]
+        if r["category"] == "narrative":
+            assert r["key_points"], r["id"]
+        if r["category"] == "refusal":
+            assert r["expect_refusal"] and not r["gold_sources"], r["id"]
+        else:
+            assert r["gold_sources"], r["id"]
+
+
+def test_gold_sources_point_at_filings_in_the_corpus():
+    filings = corpus_filings()
+    for r in items():
+        for source in r["gold_sources"]:
+            assert (source["ticker"], source["fiscal_year"]) in filings, r["id"]

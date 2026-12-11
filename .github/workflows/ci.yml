@@ -8,6 +8,22 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: filings
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/filings
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -16,4 +32,11 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: ruff format --check .
-      - run: pytest
+      - name: Unit and integration tests
+        run: pytest
+      - name: Load the eval corpus (hashing embedder, no model download)
+        run: python scripts/load_index.py --embedder hashing
+      - name: Retrieval eval gate (full-text baseline, fails on a drop of more than 2 points)
+        run: >-
+          python scripts/run_eval.py --mode retrieval --retriever fulltext
+          --compare evals/reports/baseline-retrieval-fulltext.json --max-regression 0.02

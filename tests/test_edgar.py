@@ -32,10 +32,34 @@ OLDER = _columns(
 EXTRA_PAGE = "CIK0000000123-submissions-001.json"
 
 
-def make_client(tmp_path, requests_log):
+def _fact(accession, fy, end):
+    return {"end": end, "val": 1, "accn": accession, "fy": fy, "fp": "FY", "form": "10-K"}
+
+
+# The 2025 10-K's XBRL says fiscal year 2024, the way Home Depot labels a year ending in
+# early 2025. Filings with no XBRL facts fall back to the year the period ends.
+FACTS = {
+    "facts": {
+        "dei": {
+            "DocumentFiscalYearFocus": {
+                "units": {
+                    "pure": [
+                        _fact("0000000123-25-000500", 2025, "2025-09-27"),
+                        _fact("0000000123-24-000010", 2024, "2024-09-28"),
+                    ]
+                }
+            }
+        }
+    }
+}
+
+
+def make_client(tmp_path, requests_log, facts=None):
     def handler(request: httpx.Request) -> httpx.Response:
         requests_log.append(request)
         url = str(request.url)
+        if "companyfacts" in url:
+            return httpx.Response(200, json=facts or FACTS)
         if url.endswith("company_tickers.json"):
             return httpx.Response(
                 200, json={"0": {"cik_str": 123, "ticker": "EXM", "title": "Example Corp"}}
@@ -132,3 +156,25 @@ def test_company_facts_keep_10k_values_once():
 
 def test_cik_is_zero_padded():
     assert Company(320193, "AAPL", "Apple Inc.").cik10 == "0000320193"
+
+
+def test_fiscal_year_comes_from_xbrl_when_it_differs_from_the_period_end_year(tmp_path):
+    shifted = {
+        "facts": {
+            "dei": {
+                "DocumentFiscalYearFocus": {
+                    "units": {
+                        "pure": [
+                            _fact("0000000123-25-000500", 2024, "2025-09-27"),
+                            _fact("0000000123-24-000010", 2023, "2024-09-28"),
+                        ]
+                    }
+                }
+            }
+        }
+    }
+    client = make_client(tmp_path, [], facts=shifted)
+    filings = client.list_filings(client.company("EXM"), {2024})
+    assert [f.accession_number for f in filings] == ["0000000123-25-000500"]
+    assert filings[0].fiscal_year == 2024
+    assert filings[0].report_date.year == 2025
