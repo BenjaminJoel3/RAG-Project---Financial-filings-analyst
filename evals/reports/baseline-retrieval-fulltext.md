@@ -1,6 +1,6 @@
 # Eval report: retrieval mode
 
-Run 2026-12-11T16-16-20Z at commit `5638a57` on evals/golden/dev.jsonl (68 items). Retriever: fulltext (none), k = 5.
+Run 2026-12-11T16-17-30Z at commit `99bbe23` on evals/golden/dev.jsonl (68 items). Retriever: fulltext (none), k = 5.
 
 | Slice | items | recall@5 | mrr |
 | --- | --- | --- | --- |
