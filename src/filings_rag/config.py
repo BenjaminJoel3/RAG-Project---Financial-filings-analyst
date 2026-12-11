@@ -38,11 +38,18 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     sec_user_agent: str = Field(
-        ...,
+        "",
         description="Identifies this client to the SEC, e.g. 'my-project me@example.com'.",
     )
     data_dir: Path = Path("data")
     sec_max_requests_per_second: float = Field(8.0, le=10.0)
+
+    database_url: str = "postgresql://postgres:postgres@localhost:5432/filings"
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    answer_model: str = "claude-opus-5-5"
+    answer_effort: str = "medium"
+    judge_model: str = "claude-opus-5-5"
+    top_k: int = 5
 
     @property
     def cache_dir(self) -> Path:
