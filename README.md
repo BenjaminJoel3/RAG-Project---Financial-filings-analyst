@@ -87,9 +87,8 @@ python scripts/load_index.py --corpus data
 Ask a question from Python:
 
 ```python
-import anthropic
 from filings_rag.answer import Answerer
-from filings_rag.config import Settings
+from filings_rag.config import Settings, make_anthropic_client
 from filings_rag.db import connect
 from filings_rag.embeddings import make_embedder
 from filings_rag.retrieval import Retriever
@@ -97,7 +96,7 @@ from filings_rag.retrieval import Retriever
 settings = Settings()
 retriever = Retriever(connect(settings.database_url), make_embedder(settings.embedding_model))
 question = "What was Apple's total revenue for fiscal year 2024?"
-answer = Answerer(anthropic.Anthropic()).answer(question, retriever.search(question))
+answer = Answerer(make_anthropic_client(settings)).answer(question, retriever.search(question))
 print(answer.render())
 ```
 

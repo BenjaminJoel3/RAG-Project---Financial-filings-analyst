@@ -164,12 +164,11 @@ def main() -> None:
 
     answerer = judge = None
     if args.mode == "full":
-        import anthropic
-
         from filings_rag.answer import Answerer
+        from filings_rag.config import make_anthropic_client
         from filings_rag.evaluation.judge import Judge
 
-        client = anthropic.Anthropic()
+        client = make_anthropic_client(settings)
         answerer = Answerer(client, model=settings.answer_model, effort=settings.answer_effort)
         if args.judge:
             judge = Judge(client, model=settings.judge_model)
