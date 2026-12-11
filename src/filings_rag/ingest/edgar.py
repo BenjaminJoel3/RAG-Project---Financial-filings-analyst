@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from collections import Counter, defaultdict
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import date
@@ -47,14 +48,19 @@ class Filing:
     filing_date: date
     report_date: date
     primary_document: str
+    fiscal_year_label: int | None = None
 
     @property
     def fiscal_year(self) -> int:
-        """Fiscal year label: the calendar year in which the reporting period ends.
+        """The fiscal year as the company names it.
 
-        This matches how most companies name their fiscal years (Apple's FY2024 ends in
-        September 2024, Walmart's FY2025 ends in January 2025).
+        Taken from the filing's XBRL data (DocumentFiscalYearFocus) when known, because
+        conventions differ: Walmart calls the year ended January 2025 "fiscal 2025", but
+        Home Depot calls the year ended February 2025 "fiscal 2024". Without XBRL data,
+        falls back to the calendar year in which the reporting period ends.
         """
+        if self.fiscal_year_label is not None:
+            return self.fiscal_year_label
         return self.report_date.year
 
     @property
@@ -187,7 +193,9 @@ class EdgarClient:
         the changed part of the report.
         """
         found: dict[str, Filing] = {}
-        oldest_wanted = min(fiscal_years)
+        labels = self.fiscal_year_labels(company)
+        # A fiscal year can end up to a year before the calendar year it is named after.
+        oldest_wanted = min(fiscal_years) - 1
         for page in self._submission_pages(company):
             columns = zip(
                 page["form"],
@@ -210,6 +218,7 @@ class EdgarClient:
                     filing_date=filed_date,
                     report_date=date.fromisoformat(reported),
                     primary_document=document,
+                    fiscal_year_label=labels.get(accession),
                 )
                 if filing.fiscal_year in fiscal_years:
                     found.setdefault(accession, filing)
@@ -223,10 +232,23 @@ class EdgarClient:
 
     # ------------------------------------------------------------------ XBRL facts
 
+    def fiscal_year_labels(self, company: Company) -> dict[str, int]:
+        """Fiscal year of each 10-K, by accession number, as reported in its XBRL data."""
+        return fiscal_year_labels(self.company_facts(company))
+
     def company_facts(self, company: Company) -> list[Fact]:
         """All values the company reported in 10-K filings, from the XBRL company facts API."""
         data = self.get_json(f"{SEC_DATA}/api/xbrl/companyfacts/CIK{company.cik10}.json")
         return list(parse_company_facts(data, company.ticker))
+
+
+def fiscal_year_labels(facts: list[Fact]) -> dict[str, int]:
+    """Most common XBRL fiscal year among each filing's facts (its DocumentFiscalYearFocus)."""
+    counts: dict[str, Counter[int]] = defaultdict(Counter)
+    for fact in facts:
+        if fact.fiscal_year is not None:
+            counts[fact.accession_number][fact.fiscal_year] += 1
+    return {accession: c.most_common(1)[0][0] for accession, c in counts.items()}
 
 
 def parse_company_facts(data: dict[str, Any], ticker: str) -> Iterator[Fact]:
