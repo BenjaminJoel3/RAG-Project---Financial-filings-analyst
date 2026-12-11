@@ -84,21 +84,40 @@ python scripts/ingest.py --tickers AAPL MSFT --years 2023 2024    # writes data/
 python scripts/load_index.py --corpus data
 ```
 
-Ask a question from Python:
+Ask a question from the command line (needs an Anthropic API key in `.env`):
+
+```bash
+make ask Q="What was Apple's total revenue for fiscal year 2024?"
+```
+
+Or from Python:
 
 ```python
 from filings_rag.answer import Answerer
 from filings_rag.config import Settings, make_anthropic_client
 from filings_rag.db import connect
 from filings_rag.embeddings import make_embedder
+from filings_rag.query import filters_for
 from filings_rag.retrieval import Retriever
 
 settings = Settings()
 retriever = Retriever(connect(settings.database_url), make_embedder(settings.embedding_model))
 question = "What was Apple's total revenue for fiscal year 2024?"
-answer = Answerer(make_anthropic_client(settings)).answer(question, retriever.search(question))
+chunks = retriever.search(question, filters=filters_for(question))
+answer = Answerer(make_anthropic_client(settings)).answer(question, chunks)
 print(answer.render())
 ```
+
+### How a question is answered
+
+1. `query.py` reads the companies and fiscal years the question names and turns them into
+   filters.
+2. `retrieval.py` searches those filings two ways, by meaning (pgvector) and by keywords
+   with finance synonyms (Postgres full-text search), and fuses the two rankings.
+3. Each chunk carries a header with its filing, section and, for tables, the caption above
+   the table (statement name and unit), added at index time by `context.py`.
+4. `answer.py` sends the chunks to Claude as citable search results; the answer cites the
+   chunks it used, or says the filings do not contain the information.
 
 ## Evaluation
 
@@ -121,10 +140,12 @@ docs/              spec, decisions, model card and data sheet (later stages)
 src/filings_rag/
   ingest/          EDGAR client, 10-K parser, chunker
   db.py            Postgres schema and loaders (pgvector, full-text, XBRL facts)
-  retrieval.py     vector and full-text search with company, year and section filters
+  query.py         company and fiscal year filters read from the question
+  context.py       chunk headers and table captions added at index time
+  retrieval.py     vector, full-text and hybrid search with filters
   answer.py        cited answers from retrieved chunks
   evaluation/      scorers and the LLM judge
-scripts/           ingest, load_index, build_golden, run_eval
+scripts/           ingest, load_index, build_golden, build_evidence, run_eval, ask
 evals/             frozen corpus, golden dataset, baseline reports
 tests/             unit and integration tests
 ```
