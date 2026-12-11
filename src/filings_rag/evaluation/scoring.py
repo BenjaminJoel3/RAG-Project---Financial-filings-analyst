@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 _SCALES = {
     "thousand": 1e3,
+    "thousands": 1e3,
     "k": 1e3,
     "million": 1e6,
     "millions": 1e6,
@@ -42,6 +43,7 @@ _NUMBER = re.compile(
 class NumberMention:
     value: float
     is_percent: bool
+    scaled: bool = False  # a unit word followed the number ("391 billion")
 
 
 def extract_numbers(text: str) -> list[NumberMention]:
@@ -54,7 +56,7 @@ def extract_numbers(text: str) -> list[NumberMention]:
             value *= _SCALES[suffix]
         if m.group("sign") or (m.group("open") and m.group("close")):
             value = -value
-        mentions.append(NumberMention(value, is_percent))
+        mentions.append(NumberMention(value, is_percent, scaled=bool(suffix) and not is_percent))
     return mentions
 
 
@@ -74,6 +76,11 @@ def numeric_match(
     Per-share amounts must match to the cent. Percentages match within 0.1 percentage
     points.
     """
+    # An answer may copy a table's figures and say the unit once: "383,285 (in millions)".
+    scale_hints = [
+        _SCALES[m.group(1).lower()]
+        for m in re.finditer(r"\bin (thousands|millions|billions)\b", answer, re.IGNORECASE)
+    ]
     for mention in extract_numbers(answer):
         if is_percent:
             if mention.is_percent and abs(abs(mention.value) - abs(gold)) <= abs_tol_pct_points:
@@ -82,7 +89,10 @@ def numeric_match(
         if mention.is_percent or gold == 0:
             continue
         tolerance = 0.005 if per_share else rel_tol * abs(gold)
-        if abs(abs(mention.value) - abs(gold)) <= tolerance:
+        candidates = [mention.value]
+        if not per_share and not mention.scaled:
+            candidates += [mention.value * scale for scale in scale_hints]
+        if any(abs(abs(value) - abs(gold)) <= tolerance for value in candidates):
             return True
     return False
 

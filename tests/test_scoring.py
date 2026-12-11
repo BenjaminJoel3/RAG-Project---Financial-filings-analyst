@@ -77,3 +77,11 @@ def test_gold_source_without_items_matches_any_section():
 def test_key_point_recall_is_case_insensitive():
     answer = "Segments: americas, Europe and Greater China."
     assert key_point_recall(answer, ["Americas", "Europe", "Japan"]) == pytest.approx(2 / 3)
+
+
+def test_a_stated_table_unit_scales_bare_figures():
+    assert numeric_match("Total net sales were 383,285 (in millions).", 383_285e6)
+    assert numeric_match("In thousands: 4,368,000", 4_368e6)
+    assert not numeric_match("Total net sales were 383,285.", 383_285e6)
+    # A figure with its own unit word is not scaled again.
+    assert not numeric_match("$383 billion (in millions elsewhere)", 383e15)
