@@ -135,3 +135,18 @@ def key_point_recall(answer: str, key_points: list[str]) -> float:
         return 1.0
     lowered = answer.lower()
     return sum(1 for p in key_points if p.lower() in lowered) / len(key_points)
+
+
+_MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
+_FISCAL = r"\bfiscal(?: year)?\s*'?\d{2,4}\b"
+_YEAR_END = rf"(?:\bend(?:ed|ing|s)?\b|\b(?:{_MONTHS})\b|\d{{4}}-\d{{2}}-\d{{2}})"
+# The fiscal year named, and its end given, in either order.
+_ASSUMPTION = re.compile(
+    rf"{_FISCAL}.*?{_YEAR_END}|{_YEAR_END}.*?{_FISCAL}", re.IGNORECASE | re.DOTALL
+)
+
+
+def states_fiscal_assumption(answer: str) -> bool:
+    """For ambiguous-year questions: does the answer name the fiscal year it used and when
+    that year ended ("fiscal 2024, which ended September 28, 2024")?"""
+    return bool(_ASSUMPTION.search(answer))

@@ -11,6 +11,8 @@ calculation_or_unit  the inputs were right but the result was not: an arithmetic
 misread_evidence     the model saw the figures but answered with something else (for
                      narrative items: the right section came back but the judge marked the
                      answer wrong)
+assumption_unstated  an ambiguous-year question answered with the right figure, but without
+                     saying which fiscal year was assumed and when it ended
 
 All checks are deterministic, run on what the eval already records.
 """
@@ -28,6 +30,7 @@ CAUSES = (
     "retrieval_miss",
     "calculation_or_unit",
     "misread_evidence",
+    "assumption_unstated",
 )
 DERIVED = ("yoy_change", "ratio", "comparison")
 
@@ -71,7 +74,7 @@ def classify(
     if "numeric_correct" in result:
         correct = result["numeric_correct"] and result.get("key_point_recall", 1.0) == 1.0
         if correct:
-            return None
+            return "assumption_unstated" if result.get("assumption_stated") is False else None
         if inputs and not all(seen(v, inputs_unit, texts, fact_values) for v in inputs):
             return "retrieval_miss"
         answer = result["answer"]

@@ -99,3 +99,10 @@ def test_gold_inputs():
     lookup = {"category": "figure_lookup", "gold_value": 6.13, "gold_unit": "USD/shares"}
     assert gold_inputs(lookup) == ([6.13], "USD/shares")
     assert gold_inputs({"category": "narrative"}) == ([], "")
+
+
+def test_ambiguous_year_answers_must_state_the_assumption():
+    row = result(category="ambiguous", numeric_correct=True, assumption_stated=False)
+    assert cause(row, texts=[TABLE]) == "assumption_unstated"
+    row["assumption_stated"] = True
+    assert cause(row, texts=[TABLE]) is None

@@ -85,3 +85,15 @@ def test_a_stated_table_unit_scales_bare_figures():
     assert not numeric_match("Total net sales were 383,285.", 383_285e6)
     # A figure with its own unit word is not scaled again.
     assert not numeric_match("$383 billion (in millions elsewhere)", 383e15)
+
+
+def test_fiscal_year_assumption_must_name_the_year_and_its_end():
+    from filings_rag.evaluation.scoring import states_fiscal_assumption
+
+    assert states_fiscal_assumption(
+        "Taking 2024 as fiscal 2024, which ended September 28, 2024: $391,035 million."
+    )
+    assert states_fiscal_assumption("In fiscal year 2025 (ended 2025-01-31), revenue was ...")
+    assert states_fiscal_assumption("For the year ended January 31, 2025 (fiscal 2025) ...")
+    assert not states_fiscal_assumption("Revenue in 2024 was $391,035 million.")
+    assert not states_fiscal_assumption("Fiscal 2024 revenue was $391,035 million.")

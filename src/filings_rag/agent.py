@@ -36,6 +36,11 @@ it does not cover), call search_filings.
 - For any arithmetic (a change, a percentage change, a ratio, a margin), call calculate. \
 Never do arithmetic yourself. Give percentages to two decimal places.
 - You have at most {MAX_TOOL_CALLS} tool calls per question. Plan before calling.
+- Fiscal years: companies number their fiscal years differently. Walmart's fiscal 2025 \
+ended in January 2025, and Apple's fiscal 2024 ended in September 2024. When a question \
+gives a bare year ("in 2023") for a company whose fiscal year does not end in December, \
+read it as the fiscal year the company labels with that number, and say so in the answer, \
+with the date that fiscal year ended.
 
 Rules for the answer:
 - Use only facts from tool results. Never use outside knowledge, and never estimate or \
