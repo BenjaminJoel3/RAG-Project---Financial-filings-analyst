@@ -31,8 +31,9 @@ assistant to a professional standard:
 | 1 | EDGAR ingestion: filing lists, 10-K download, section parsing, chunking, XBRL facts | Done |
 | 2 | Baseline RAG and eval harness: Postgres index, vector search, cited answers, golden set v1 | Done |
 | 3 | Retrieval quality: evidence metric, question filters, table captions, hybrid search | Done |
-| 4 | Agentic tools: XBRL facts, calculator and search; failure breakdown by cause | In review |
-| 5 | Golden set v2, sealed test split, larger corpus, calibrated judge, error bars | Planned |
+| 4 | Agentic tools: XBRL facts, calculator and search; failure breakdown by cause | Done |
+| 5a | Corpus v2 (19 companies, FY2021-2025), golden set v2, sealed test split, error bars | In review |
+| 5b | Retrieval tuning (BM25, chunk size, k) and a calibrated judge | Planned |
 | 6 | Guards, security and governance: grounded numbers, no advice, injection tests | Planned |
 | 7 | Observability and cost controls: audit log, traces, caching, routing | Planned |
 | 8 | API, web UI and CI answer-eval gate | Planned |
@@ -129,12 +130,15 @@ available with `--pipeline rag`.
 
 ## Evaluation
 
-See [evals/README.md](evals/README.md). The golden set has 68 original dev items (figure
-lookups and year-on-year changes with gold values from SEC XBRL data, narrative questions,
-and questions the assistant must refuse) plus 34 stage 4 items (more year-on-year changes,
-margins and cross-company comparisons). Every report sorts wrong answers by cause. CI runs
-unit and integration tests and a retrieval eval that fails the build if scores drop by more
-than 2 points against the recorded baseline.
+See [evals/README.md](evals/README.md). The eval corpus is 95 frozen 10-K filings from 19
+large US companies, fiscal years 2021 to 2025. The golden set has 68 original dev items
+(figure lookups and year-on-year changes with gold values from SEC XBRL data, narrative
+questions, and questions the assistant must refuse), 34 stage 4 items (more year-on-year
+changes, margins and cross-company comparisons) and golden set v2: 159 items across eight
+categories, about 30% of them in a sealed test split that is run once per stage. Every
+report gives 95% confidence intervals and sorts wrong answers by cause. CI runs unit and
+integration tests and a retrieval eval that fails the build if scores drop by more than 2
+points against the recorded baseline.
 
 ### Data source and fair access
 
