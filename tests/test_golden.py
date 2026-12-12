@@ -61,7 +61,10 @@ def test_every_single_filing_numeric_item_has_evidence_chunks_in_the_corpus():
     evidence = {
         r["id"]: r["evidence_chunks"] for r in read_jsonl(GOLDEN.with_name("evidence.jsonl"))
     }
-    numeric = {r["id"] for r in items() if r["category"] in NUMERIC and len(r["gold_sources"]) == 1}
+    # build_evidence.py covers the v2 candidates too; after the split they stay on disk.
+    candidates = GOLDEN.with_name("v2_candidates.jsonl")
+    pool = items(GOLDEN, EXTRA, *([candidates] if candidates.exists() else []))
+    numeric = {r["id"] for r in pool if r["category"] in NUMERIC and len(r["gold_sources"]) == 1}
     assert set(evidence) == numeric
     assert all(evidence[i] for i in numeric)
 

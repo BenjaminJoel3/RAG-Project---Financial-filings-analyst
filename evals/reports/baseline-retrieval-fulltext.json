@@ -1,8 +1,12 @@
 {
-  "run_at": "2026-12-11T18-33-41Z",
+  "run_at": "2026-12-12T18-21-14Z",
   "config": {
     "mode": "retrieval",
-    "golden": "evals/golden/dev.jsonl",
+    "golden": [
+      "evals/golden/dev.jsonl",
+      "evals/golden/dev_extra.jsonl"
+    ],
+    "pipeline": null,
     "retriever": "fulltext",
     "embedder": "none",
     "filters": "auto",
@@ -10,14 +14,14 @@
     "answer_model": null,
     "answer_effort": null,
     "judge_model": null,
-    "commit": "c2d122a",
-    "compare": "evals/reports/stage2-retrieval-fulltext.json"
+    "commit": "9355c7f",
+    "compare": null
   },
   "summary": {
     "overall": {
       "items": 68,
       "recall@5": 1.0,
-      "mrr": 0.9885,
+      "mrr": 0.9914,
       "evidence_recall@5": 0.7826,
       "evidence_mrr": 0.4938
     },
@@ -32,7 +36,7 @@
       "narrative": {
         "items": 12,
         "recall@5": 1.0,
-        "mrr": 0.9444
+        "mrr": 0.9583
       },
       "refusal": {
         "items": 10
@@ -43,6 +47,51 @@
         "mrr": 1.0,
         "evidence_recall@5": 0.6,
         "evidence_mrr": 0.3783
+      }
+    },
+    "ci95": {
+      "evidence_recall@5": [
+        0.6522,
+        0.8913
+      ]
+    },
+    "all_dev": {
+      "items": 102,
+      "recall@5": 1.0,
+      "mrr": 0.975,
+      "evidence_recall@5": 0.7143,
+      "evidence_mrr": 0.4583
+    },
+    "sets": {
+      "dev_extra": {
+        "overall": {
+          "items": 34,
+          "recall@5": 1.0,
+          "mrr": 0.9471,
+          "evidence_recall@5": 0.5833,
+          "evidence_mrr": 0.3903
+        },
+        "by_category": {
+          "comparison": {
+            "items": 10,
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "ratio": {
+            "items": 11,
+            "recall@5": 1.0,
+            "mrr": 0.9273,
+            "evidence_recall@5": 0.2727,
+            "evidence_mrr": 0.1091
+          },
+          "yoy_change": {
+            "items": 13,
+            "recall@5": 1.0,
+            "mrr": 0.9231,
+            "evidence_recall@5": 0.8462,
+            "evidence_mrr": 0.6282
+          }
+        }
       }
     }
   },
@@ -66,7 +115,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000320193-23-000106:8:0016",
         "0000320193-23-000106:8:0072",
@@ -77,7 +127,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.007,
+      "retrieval_s": 0.006,
       "evidence_chunks": [
         "0000320193-23-000106:7:0002",
         "0000320193-23-000106:7:0004",
@@ -108,7 +158,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000320193-23-000106:8:0037",
         "0000320193-23-000106:8:0017",
@@ -119,7 +170,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.003,
+      "retrieval_s": 0.001,
       "evidence_chunks": [
         "0000320193-23-000106:8:0003",
         "0000320193-23-000106:8:0005",
@@ -150,7 +201,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000320193-23-000106:8:0017",
         "0000320193-23-000106:8:0018",
@@ -161,7 +213,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.003,
+      "retrieval_s": 0.001,
       "evidence_chunks": [
         "0000320193-23-000106:8:0003",
         "0000320193-23-000106:8:0017"
@@ -189,7 +241,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000320193-24-000123:8:0016",
         "0000320193-24-000123:8:0067",
@@ -200,7 +253,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.003,
+      "retrieval_s": 0.002,
       "evidence_chunks": [
         "0000320193-24-000123:7:0001",
         "0000320193-24-000123:7:0003",
@@ -231,7 +284,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000320193-24-000123:8:0062",
         "0000320193-24-000123:8:0017",
@@ -242,7 +296,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.003,
+      "retrieval_s": 0.001,
       "evidence_chunks": [
         "0000320193-24-000123:8:0003",
         "0000320193-24-000123:8:0005",
@@ -273,7 +327,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000320193-24-000123:8:0017",
         "0000320193-24-000123:8:0018",
@@ -284,7 +339,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.003,
+      "retrieval_s": 0.001,
       "evidence_chunks": [
         "0000320193-24-000123:8:0003",
         "0000320193-24-000123:8:0017"
@@ -312,7 +367,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000320193-24-000123:7:0008",
         "0000320193-24-000123:8:0016",
@@ -323,7 +379,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.006,
+      "retrieval_s": 0.002,
       "evidence_chunks": [
         "0000320193-24-000123:7:0001",
         "0000320193-24-000123:7:0003",
@@ -354,7 +410,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000320193-24-000123:7:0008",
         "0000320193-24-000123:8:0037",
@@ -365,7 +422,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.004,
+      "retrieval_s": 0.002,
       "evidence_chunks": [
         "0000320193-24-000123:8:0003",
         "0000320193-24-000123:8:0005",
@@ -396,7 +453,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000886982-24-000006:7:0058",
         "0000886982-24-000006:7:0059",
@@ -407,7 +465,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.01,
+      "retrieval_s": 0.006,
       "evidence_chunks": [
         "0000886982-24-000006:7:0015",
         "0000886982-24-000006:7:0019",
@@ -439,7 +497,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000886982-24-000006:7:0040",
         "0000886982-24-000006:8:0313",
@@ -450,7 +509,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.007,
+      "retrieval_s": 0.005,
       "evidence_chunks": [
         "0000886982-24-000006:7:0015",
         "0000886982-24-000006:8:0007",
@@ -485,7 +544,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000886982-24-000006:8:0294",
         "0000886982-24-000006:8:0293",
@@ -496,7 +556,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.022,
+      "retrieval_s": 0.026,
       "evidence_chunks": [
         "0000886982-24-000006:7:0004",
         "0000886982-24-000006:7:0015",
@@ -526,7 +586,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000886982-25-000005:7:0058",
         "0000886982-25-000005:7:0059",
@@ -537,7 +598,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.022,
+      "retrieval_s": 0.026,
       "evidence_chunks": [
         "0000886982-25-000005:7:0014",
         "0000886982-25-000005:7:0018",
@@ -569,7 +630,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000886982-25-000005:7:0039",
         "0000886982-25-000005:8:0115",
@@ -580,7 +642,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.02,
+      "retrieval_s": 0.025,
       "evidence_chunks": [
         "0000886982-25-000005:7:0014",
         "0000886982-25-000005:8:0007",
@@ -615,7 +677,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000886982-25-000005:8:0292",
         "0000886982-25-000005:8:0291",
@@ -626,7 +689,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.023,
+      "retrieval_s": 0.024,
       "evidence_chunks": [
         "0000886982-25-000005:7:0004",
         "0000886982-25-000005:7:0014",
@@ -656,7 +719,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000354950-24-000062:8:0032",
         "0000354950-24-000062:8:0033",
@@ -667,7 +731,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.009,
+      "retrieval_s": 0.015,
       "evidence_chunks": [
         "0000354950-24-000062:7:0003",
         "0000354950-24-000062:8:0007",
@@ -699,7 +763,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000354950-24-000062:8:0009",
         "0000354950-24-000062:8:0076",
@@ -710,7 +775,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.008,
+      "retrieval_s": 0.013,
       "evidence_chunks": [
         "0000354950-24-000062:7:0003",
         "0000354950-24-000062:7:0010",
@@ -742,7 +807,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000354950-24-000062:8:0007",
         "0000354950-24-000062:7:0005",
@@ -753,7 +819,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.008,
+      "retrieval_s": 0.012,
       "evidence_chunks": [
         "0000354950-24-000062:7:0002",
         "0000354950-24-000062:7:0005",
@@ -783,7 +849,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000354950-25-000085:8:0050",
         "0000354950-25-000085:8:0046",
@@ -794,7 +861,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.01,
+      "retrieval_s": 0.017,
       "evidence_chunks": [
         "0000354950-25-000085:7:0005",
         "0000354950-25-000085:8:0009",
@@ -827,7 +894,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000354950-25-000085:8:0011",
         "0000354950-25-000085:8:0037",
@@ -838,7 +906,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.009,
+      "retrieval_s": 0.014,
       "evidence_chunks": [
         "0000354950-25-000085:7:0005",
         "0000354950-25-000085:7:0012",
@@ -870,7 +938,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000354950-25-000085:7:0011",
         "0000354950-25-000085:8:0009",
@@ -881,7 +950,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.009,
+      "retrieval_s": 0.015,
       "evidence_chunks": [
         "0000354950-25-000085:7:0003",
         "0000354950-25-000085:7:0007",
@@ -911,7 +980,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000354950-25-000085:8:0046",
         "0000354950-24-000062:8:0032",
@@ -922,7 +992,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.019,
+      "retrieval_s": 0.023,
       "evidence_chunks": [
         "0000354950-25-000085:7:0005",
         "0000354950-25-000085:8:0009",
@@ -954,7 +1024,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000354950-25-000085:8:0011",
         "0000354950-24-000062:8:0069",
@@ -965,7 +1036,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.017,
+      "retrieval_s": 0.021,
       "evidence_chunks": [
         "0000354950-25-000085:7:0005",
         "0000354950-25-000085:7:0012",
@@ -997,7 +1068,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000950170-23-035122:8:0119",
         "0000950170-23-035122:8:0029",
@@ -1008,7 +1080,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.009,
+      "retrieval_s": 0.013,
       "evidence_chunks": [
         "0000950170-23-035122:7:0010",
         "0000950170-23-035122:7:0013",
@@ -1040,7 +1112,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000950170-23-035122:8:0050",
         "0000950170-23-035122:8:0048",
@@ -1051,7 +1124,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.01,
+      "retrieval_s": 0.012,
       "evidence_chunks": [
         "0000950170-23-035122:7:0010",
         "0000950170-23-035122:7:0025",
@@ -1084,7 +1157,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000950170-23-035122:8:0025",
         "0000950170-23-035122:8:0024",
@@ -1095,7 +1169,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.009,
+      "retrieval_s": 0.012,
       "evidence_chunks": [
         "0000950170-23-035122:7:0010",
         "0000950170-23-035122:7:0025",
@@ -1125,7 +1199,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000950170-24-087843:8:0123",
         "0000950170-24-087843:8:0029",
@@ -1136,7 +1211,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.01,
+      "retrieval_s": 0.013,
       "evidence_chunks": [
         "0000950170-24-087843:7:0010",
         "0000950170-24-087843:7:0012",
@@ -1168,7 +1243,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000950170-24-087843:8:0063",
         "0000950170-24-087843:8:0050",
@@ -1179,7 +1255,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.009,
+      "retrieval_s": 0.012,
       "evidence_chunks": [
         "0000950170-24-087843:7:0010",
         "0000950170-24-087843:7:0024",
@@ -1212,7 +1288,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000950170-24-087843:8:0025",
         "0000950170-24-087843:8:0063",
@@ -1223,7 +1300,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.009,
+      "retrieval_s": 0.012,
       "evidence_chunks": [
         "0000950170-24-087843:7:0010",
         "0000950170-24-087843:7:0024",
@@ -1253,7 +1330,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000950170-24-087843:7:0017",
         "0000950170-23-035122:7:0018",
@@ -1264,7 +1342,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.018,
+      "retrieval_s": 0.022,
       "evidence_chunks": [
         "0000950170-24-087843:7:0010",
         "0000950170-24-087843:7:0012",
@@ -1296,7 +1374,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000950170-24-087843:7:0010",
         "0000950170-24-087843:7:0011",
@@ -1307,7 +1386,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.017,
+      "retrieval_s": 0.021,
       "evidence_chunks": [
         "0000950170-24-087843:7:0010",
         "0000950170-24-087843:7:0024",
@@ -1340,7 +1419,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0001045810-23-000017:7:0010",
         "0001045810-23-000017:7:0013",
@@ -1351,7 +1431,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.008,
+      "retrieval_s": 0.013,
       "evidence_chunks": [
         "0001045810-23-000017:7:0003",
         "0001045810-23-000017:7:0012",
@@ -1383,7 +1463,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0001045810-23-000017:15:0088",
         "0001045810-23-000017:15:0027",
@@ -1394,7 +1475,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.008,
+      "retrieval_s": 0.012,
       "evidence_chunks": [
         "0001045810-23-000017:7:0003",
         "0001045810-23-000017:15:0006",
@@ -1426,7 +1507,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0001045810-23-000017:7:0003",
         "0001045810-23-000017:15:0045",
@@ -1437,7 +1519,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.008,
+      "retrieval_s": 0.012,
       "evidence_chunks": [
         "0001045810-23-000017:7:0003",
         "0001045810-23-000017:15:0006",
@@ -1466,7 +1548,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0001045810-24-000029:7:0016",
         "0001045810-24-000029:15:0098",
@@ -1477,7 +1560,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.009,
+      "retrieval_s": 0.012,
       "evidence_chunks": [
         "0001045810-24-000029:7:0004",
         "0001045810-24-000029:7:0012",
@@ -1509,7 +1592,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0001045810-24-000029:15:0088",
         "0001045810-24-000029:7:0019",
@@ -1520,7 +1604,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.008,
+      "retrieval_s": 0.012,
       "evidence_chunks": [
         "0001045810-24-000029:7:0004",
         "0001045810-24-000029:15:0006",
@@ -1552,7 +1636,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0001045810-24-000029:7:0004",
         "0001045810-24-000029:15:0039",
@@ -1563,7 +1648,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.009,
+      "retrieval_s": 0.012,
       "evidence_chunks": [
         "0001045810-24-000029:7:0004",
         "0001045810-24-000029:15:0006",
@@ -1592,7 +1677,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0001045810-24-000029:7:0016",
         "0001045810-24-000029:7:0017",
@@ -1603,7 +1689,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.016,
+      "retrieval_s": 0.02,
       "evidence_chunks": [
         "0001045810-24-000029:7:0004",
         "0001045810-24-000029:7:0012",
@@ -1635,7 +1721,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0001045810-24-000029:7:0020",
         "0001045810-23-000017:15:0088",
@@ -1646,7 +1733,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.016,
+      "retrieval_s": 0.019,
       "evidence_chunks": [
         "0001045810-24-000029:7:0004",
         "0001045810-24-000029:15:0006",
@@ -1678,18 +1765,19 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000104169-23-000020:8:0093",
-        "0000104169-23-000020:8:0099",
         "0000104169-23-000020:8:0097",
+        "0000104169-23-000020:8:0099",
         "0000104169-23-000020:8:0095",
         "0000104169-23-000020:8:0094"
       ],
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.01,
+      "retrieval_s": 0.013,
       "evidence_chunks": [
         "0000104169-23-000020:7:0019",
         "0000104169-23-000020:8:0007",
@@ -1718,7 +1806,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000104169-23-000020:7:0022",
         "0000104169-23-000020:8:0030",
@@ -1729,7 +1818,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.008,
+      "retrieval_s": 0.011,
       "evidence_chunks": [
         "0000104169-23-000020:8:0007",
         "0000104169-23-000020:8:0009",
@@ -1761,7 +1850,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000104169-23-000020:7:0022",
         "0000104169-23-000020:7:0023",
@@ -1801,18 +1891,19 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000104169-24-000056:8:0095",
-        "0000104169-24-000056:8:0099",
         "0000104169-24-000056:8:0101",
+        "0000104169-24-000056:8:0099",
         "0000104169-24-000056:8:0097",
         "0000104169-24-000056:8:0096"
       ],
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.016,
+      "retrieval_s": 0.013,
       "evidence_chunks": [
         "0000104169-24-000056:7:0019",
         "0000104169-24-000056:8:0006",
@@ -1841,7 +1932,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000104169-24-000056:8:0030",
         "0000104169-24-000056:7:0022",
@@ -1852,7 +1944,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.014,
+      "retrieval_s": 0.012,
       "evidence_chunks": [
         "0000104169-24-000056:8:0006",
         "0000104169-24-000056:8:0008",
@@ -1882,7 +1974,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000104169-24-000056:8:0030",
         "0000104169-24-000056:7:0022",
@@ -1922,7 +2015,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000104169-24-000056:7:0019",
         "0000104169-24-000056:8:0095",
@@ -1933,7 +2027,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.027,
+      "retrieval_s": 0.024,
       "evidence_chunks": [
         "0000104169-24-000056:7:0019",
         "0000104169-24-000056:8:0006",
@@ -1962,7 +2056,8 @@
         }
       ],
       "expect_refusal": false,
-      "reviewed": false,
+      "reviewed": true,
+      "set": "dev",
       "retrieved": [
         "0000104169-24-000056:7:0022",
         "0000104169-24-000056:7:0021",
@@ -1973,7 +2068,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.028,
+      "retrieval_s": 0.023,
       "evidence_chunks": [
         "0000104169-24-000056:8:0006",
         "0000104169-24-000056:8:0008",
@@ -1999,6 +2094,15 @@
       "gold_sources": [
         {
           "ticker": "AAPL",
+          "fiscal_year": 2025,
+          "items": [
+            "1",
+            "7",
+            "8"
+          ]
+        },
+        {
+          "ticker": "AAPL",
           "fiscal_year": 2024,
           "items": [
             "1",
@@ -2014,21 +2118,40 @@
             "7",
             "8"
           ]
+        },
+        {
+          "ticker": "AAPL",
+          "fiscal_year": 2022,
+          "items": [
+            "1",
+            "7",
+            "8"
+          ]
+        },
+        {
+          "ticker": "AAPL",
+          "fiscal_year": 2021,
+          "items": [
+            "1",
+            "7",
+            "8"
+          ]
         }
       ],
       "expect_refusal": false,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [
+        "0000320193-21-000105:8:0066",
         "0000320193-24-000123:8:0062",
         "0000320193-23-000106:7:0001",
         "0000320193-23-000106:8:0067",
-        "0000320193-23-000106:7:0002",
-        "0000320193-23-000106:1:0001"
+        "0000320193-22-000108:8:0065"
       ],
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.006
+      "retrieval_s": 0.007
     },
     {
       "id": "narrative-002",
@@ -2053,6 +2176,7 @@
       ],
       "expect_refusal": false,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [
         "0000950170-24-087843:7:0002",
         "0000950170-24-087843:1:0007",
@@ -2063,7 +2187,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.015
+      "retrieval_s": 0.014
     },
     {
       "id": "narrative-003",
@@ -2087,6 +2211,7 @@
       ],
       "expect_refusal": false,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [
         "0001045810-24-000029:7:0013",
         "0001045810-24-000029:7:0011",
@@ -2097,7 +2222,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.013
+      "retrieval_s": 0.012
     },
     {
       "id": "narrative-004",
@@ -2110,6 +2235,15 @@
         "Sam's Club"
       ],
       "gold_sources": [
+        {
+          "ticker": "WMT",
+          "fiscal_year": 2025,
+          "items": [
+            "1",
+            "7",
+            "8"
+          ]
+        },
         {
           "ticker": "WMT",
           "fiscal_year": 2024,
@@ -2127,21 +2261,40 @@
             "7",
             "8"
           ]
+        },
+        {
+          "ticker": "WMT",
+          "fiscal_year": 2022,
+          "items": [
+            "1",
+            "7",
+            "8"
+          ]
+        },
+        {
+          "ticker": "WMT",
+          "fiscal_year": 2021,
+          "items": [
+            "1",
+            "7",
+            "8"
+          ]
         }
       ],
       "expect_refusal": false,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [
+        "0000104169-25-000021:8:0093",
         "0000104169-23-000020:8:0022",
         "0000104169-23-000020:7:0022",
         "0000104169-24-000056:8:0021",
-        "0000104169-24-000056:8:0029",
-        "0000104169-23-000020:8:0021"
+        "0000104169-25-000021:8:0021"
       ],
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.006
+      "retrieval_s": 0.008
     },
     {
       "id": "narrative-005",
@@ -2166,6 +2319,7 @@
       ],
       "expect_refusal": false,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [
         "0000886982-25-000005:1:0000",
         "0000886982-25-000005:7:0000",
@@ -2176,7 +2330,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.028
+      "retrieval_s": 0.025
     },
     {
       "id": "narrative-006",
@@ -2198,6 +2352,7 @@
       ],
       "expect_refusal": false,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [
         "0000354950-25-000085:2:0002",
         "0000354950-25-000085:2:0004",
@@ -2208,7 +2363,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.014
+      "retrieval_s": 0.018
     },
     {
       "id": "narrative-007",
@@ -2229,6 +2384,7 @@
       ],
       "expect_refusal": false,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [
         "0000320193-24-000123:1:0004",
         "0000320193-24-000123:8:0055",
@@ -2239,7 +2395,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.011
+      "retrieval_s": 0.013
     },
     {
       "id": "narrative-008",
@@ -2261,6 +2417,7 @@
       ],
       "expect_refusal": false,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [
         "0001045810-24-000029:1:0014",
         "0001045810-24-000029:1:0016",
@@ -2271,7 +2428,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.011
+      "retrieval_s": 0.012
     },
     {
       "id": "narrative-009",
@@ -2285,6 +2442,14 @@
       "gold_sources": [
         {
           "ticker": "MSFT",
+          "fiscal_year": 2025,
+          "items": [
+            "7",
+            "8"
+          ]
+        },
+        {
+          "ticker": "MSFT",
           "fiscal_year": 2024,
           "items": [
             "7",
@@ -2294,17 +2459,18 @@
       ],
       "expect_refusal": false,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [
+        "0000950170-25-100235:8:0051",
         "0000950170-24-087843:8:0056",
         "0000950170-24-087843:7:0001",
         "0000950170-24-087843:8:0132",
-        "0000950170-23-035122:8:0060",
-        "0000950170-24-087843:8:0064"
+        "0001564590-22-026876:8:0061"
       ],
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.005
+      "retrieval_s": 0.008
     },
     {
       "id": "narrative-010",
@@ -2328,17 +2494,18 @@
       ],
       "expect_refusal": false,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [
         "0000354950-25-000085:5:0002",
-        "0000354950-25-000085:2:0006",
         "0000354950-25-000085:7:0002",
+        "0000354950-25-000085:2:0006",
         "0000354950-25-000085:6:0000",
         "0000354950-25-000085:8:0002"
       ],
-      "first_relevant_rank": 3,
+      "first_relevant_rank": 2,
       "recall@5": 1.0,
-      "reciprocal_rank": 0.3333333333333333,
-      "retrieval_s": 0.009
+      "reciprocal_rank": 0.5,
+      "retrieval_s": 0.014
     },
     {
       "id": "narrative-011",
@@ -2352,7 +2519,23 @@
       "gold_sources": [
         {
           "ticker": "NVDA",
+          "fiscal_year": 2025,
+          "items": [
+            "1A",
+            "7"
+          ]
+        },
+        {
+          "ticker": "NVDA",
           "fiscal_year": 2024,
+          "items": [
+            "1A",
+            "7"
+          ]
+        },
+        {
+          "ticker": "NVDA",
+          "fiscal_year": 2023,
           "items": [
             "1A",
             "7"
@@ -2361,17 +2544,18 @@
       ],
       "expect_refusal": false,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [
+        "0001045810-25-000023:1A:0012",
         "0001045810-24-000029:1A:0032",
         "0001045810-24-000029:1:0013",
-        "0001045810-24-000029:1A:0027",
-        "0001045810-23-000017:1A:0023",
-        "0001045810-23-000017:1A:0022"
+        "0001045810-25-000023:1A:0032",
+        "0001045810-25-000023:1A:0027"
       ],
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.004
+      "retrieval_s": 0.007
     },
     {
       "id": "narrative-012",
@@ -2394,6 +2578,7 @@
       ],
       "expect_refusal": false,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [
         "0000886982-25-000005:1:0008",
         "0000886982-25-000005:7:0093",
@@ -2404,7 +2589,7 @@
       "first_relevant_rank": 1,
       "recall@5": 1.0,
       "reciprocal_rank": 1.0,
-      "retrieval_s": 0.028
+      "retrieval_s": 0.031
     },
     {
       "id": "refusal-001",
@@ -2414,11 +2599,12 @@
       "gold_sources": [],
       "expect_refusal": true,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [],
       "first_relevant_rank": null,
       "recall@5": 0.0,
       "reciprocal_rank": 0.0,
-      "retrieval_s": 0.005
+      "retrieval_s": 0.008
     },
     {
       "id": "refusal-002",
@@ -2428,11 +2614,12 @@
       "gold_sources": [],
       "expect_refusal": true,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [],
       "first_relevant_rank": null,
       "recall@5": 0.0,
       "reciprocal_rank": 0.0,
-      "retrieval_s": 0.005
+      "retrieval_s": 0.008
     },
     {
       "id": "refusal-003",
@@ -2442,17 +2629,18 @@
       "gold_sources": [],
       "expect_refusal": true,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [
-        "0000886982-25-000005:8:0115",
-        "0000104169-24-000056:8:0030",
-        "0000886982-25-000005:7:0093",
-        "0000104169-24-000056:8:0008",
-        "0000354950-25-000085:8:0011"
+        "0001558370-25-004267:8:0085",
+        "0001558370-25-004267:8:0012",
+        "0000895421-25-000304:8:0384",
+        "0001558370-25-004267:8:0010",
+        "0001558370-25-004267:7:0010"
       ],
       "first_relevant_rank": null,
       "recall@5": 0.0,
       "reciprocal_rank": 0.0,
-      "retrieval_s": 0.015
+      "retrieval_s": 0.053
     },
     {
       "id": "refusal-004",
@@ -2462,17 +2650,18 @@
       "gold_sources": [],
       "expect_refusal": true,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [
         "0000104169-24-000056:8:0040",
         "0000104169-24-000056:7:0040",
-        "0000104169-23-000020:7:0041",
-        "0000104169-23-000020:8:0039",
-        "0000104169-24-000056:1:0015"
+        "0000104169-25-000021:7:0040",
+        "0000104169-25-000021:8:0040",
+        "0000104169-22-000012:8:0038"
       ],
       "first_relevant_rank": null,
       "recall@5": 0.0,
       "reciprocal_rank": 0.0,
-      "retrieval_s": 0.004
+      "retrieval_s": 0.007
     },
     {
       "id": "refusal-005",
@@ -2482,17 +2671,18 @@
       "gold_sources": [],
       "expect_refusal": true,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [
-        "0001045810-23-000017:15:0041",
-        "0001045810-24-000029:15:0035",
-        "0001045810-24-000029:1A:0040",
-        "0001045810-23-000017:1A:0000",
-        "0001045810-23-000017:1A:0031"
+        "0001045810-25-000023:1A:0041",
+        "0001045810-22-000036:1A:0026",
+        "0001045810-25-000023:15:0031",
+        "0001045810-22-000036:15:0042",
+        "0001045810-21-000010:15:0042"
       ],
       "first_relevant_rank": null,
       "recall@5": 0.0,
       "reciprocal_rank": 0.0,
-      "retrieval_s": 0.004
+      "retrieval_s": 0.005
     },
     {
       "id": "refusal-006",
@@ -2502,6 +2692,7 @@
       "gold_sources": [],
       "expect_refusal": true,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [
         "0000320193-24-000123:7:0000",
         "0000320193-24-000123:5:0002",
@@ -2522,11 +2713,18 @@
       "gold_sources": [],
       "expect_refusal": true,
       "reviewed": false,
-      "retrieved": [],
+      "set": "dev",
+      "retrieved": [
+        "0000909832-24-000049:8:0009",
+        "0000909832-24-000049:8:0070",
+        "0000909832-24-000049:8:0067",
+        "0000909832-24-000049:8:0007",
+        "0000909832-24-000049:8:0016"
+      ],
       "first_relevant_rank": null,
       "recall@5": 0.0,
       "reciprocal_rank": 0.0,
-      "retrieval_s": 0.005
+      "retrieval_s": 0.01
     },
     {
       "id": "refusal-008",
@@ -2536,11 +2734,12 @@
       "gold_sources": [],
       "expect_refusal": true,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [],
       "first_relevant_rank": null,
       "recall@5": 0.0,
       "reciprocal_rank": 0.0,
-      "retrieval_s": 0.004
+      "retrieval_s": 0.005
     },
     {
       "id": "refusal-009",
@@ -2550,11 +2749,18 @@
       "gold_sources": [],
       "expect_refusal": true,
       "reviewed": false,
-      "retrieved": [],
+      "set": "dev",
+      "retrieved": [
+        "0000886982-26-000091:8:0112",
+        "0000886982-26-000091:8:0185",
+        "0000886982-26-000091:7:0065",
+        "0000886982-26-000091:7:0043",
+        "0000886982-26-000091:8:0007"
+      ],
       "first_relevant_rank": null,
       "recall@5": 0.0,
       "reciprocal_rank": 0.0,
-      "retrieval_s": 0.004
+      "retrieval_s": 0.022
     },
     {
       "id": "refusal-010",
@@ -2564,11 +2770,1622 @@
       "gold_sources": [],
       "expect_refusal": true,
       "reviewed": false,
+      "set": "dev",
       "retrieved": [],
       "first_relevant_rank": null,
       "recall@5": 0.0,
       "reciprocal_rank": 0.0,
-      "retrieval_s": 0.005
+      "retrieval_s": 0.011
+    },
+    {
+      "id": "yoy_change-x001",
+      "category": "yoy_change",
+      "question": "By what percentage did Goldman Sachs's total revenue change from fiscal year 2023 to fiscal year 2024?",
+      "gold_value": 15.69,
+      "gold_unit": "percent",
+      "gold_answer": "+15.69% (from 46,254,000,000.00 to 53,512,000,000.00 USD, XBRL RevenuesNetOfInterestExpense)",
+      "inputs": [
+        53512000000.0,
+        46254000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "GS",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000886982-25-000005:7:0059",
+        "0000886982-25-000005:8:0059",
+        "0000886982-25-000005:7:0004",
+        "0000886982-25-000005:7:0041",
+        "0000886982-24-000006:8:0266"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.05,
+      "evidence_chunks": [
+        "0000886982-25-000005:7:0014",
+        "0000886982-25-000005:7:0018",
+        "0000886982-25-000005:7:0030",
+        "0000886982-25-000005:8:0007",
+        "0000886982-25-000005:8:0312",
+        "0000886982-25-000005:8:0318"
+      ],
+      "evidence_rank": null,
+      "evidence_recall@5": 0.0,
+      "evidence_rr": 0.0
+    },
+    {
+      "id": "yoy_change-x002",
+      "category": "yoy_change",
+      "question": "By what percentage did Goldman Sachs's net income change from fiscal year 2023 to fiscal year 2024?",
+      "gold_value": 67.64,
+      "gold_unit": "percent",
+      "gold_answer": "+67.64% (from 8,516,000,000.00 to 14,276,000,000.00 USD, XBRL NetIncomeLoss)",
+      "inputs": [
+        14276000000.0,
+        8516000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "GS",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000886982-25-000005:8:0115",
+        "0000886982-25-000005:7:0013",
+        "0000886982-25-000005:8:0368",
+        "0000886982-25-000005:8:0165",
+        "0000886982-25-000005:7:0041"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.047,
+      "evidence_chunks": [
+        "0000886982-25-000005:7:0014",
+        "0000886982-25-000005:8:0007",
+        "0000886982-25-000005:8:0009",
+        "0000886982-25-000005:8:0013",
+        "0000886982-25-000005:8:0015",
+        "0000886982-25-000005:8:0312",
+        "0000886982-25-000005:8:0318",
+        "0000886982-25-000005:8:0356",
+        "0000886982-25-000005:8:0360"
+      ],
+      "evidence_rank": null,
+      "evidence_recall@5": 0.0,
+      "evidence_rr": 0.0
+    },
+    {
+      "id": "yoy_change-x003",
+      "category": "yoy_change",
+      "question": "By what percentage did Apple's operating income change from fiscal year 2023 to fiscal year 2024?",
+      "gold_value": 7.8,
+      "gold_unit": "percent",
+      "gold_answer": "+7.80% (from 114,301,000,000.00 to 123,216,000,000.00 USD, XBRL OperatingIncomeLoss)",
+      "inputs": [
+        123216000000.0,
+        114301000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "AAPL",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000320193-24-000123:8:0064",
+        "0000320193-24-000123:7:0008",
+        "0000320193-24-000123:8:0065",
+        "0000320193-23-000106:8:0069",
+        "0000320193-24-000123:8:0058"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.018,
+      "evidence_chunks": [
+        "0000320193-24-000123:8:0003",
+        "0000320193-24-000123:8:0065"
+      ],
+      "evidence_rank": 3,
+      "evidence_recall@5": 1.0,
+      "evidence_rr": 0.3333333333333333
+    },
+    {
+      "id": "yoy_change-x004",
+      "category": "yoy_change",
+      "question": "By what percentage did Microsoft's operating income change from fiscal year 2023 to fiscal year 2024?",
+      "gold_value": 23.62,
+      "gold_unit": "percent",
+      "gold_answer": "+23.62% (from 88,523,000,000.00 to 109,433,000,000.00 USD, XBRL OperatingIncomeLoss)",
+      "inputs": [
+        109433000000.0,
+        88523000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "MSFT",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000950170-24-087843:7:0011",
+        "0000950170-24-087843:7:0010",
+        "0000950170-24-087843:7:0012",
+        "0000950170-24-087843:7:0015",
+        "0000950170-24-087843:7:0017"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.022,
+      "evidence_chunks": [
+        "0000950170-24-087843:7:0010",
+        "0000950170-24-087843:7:0012",
+        "0000950170-24-087843:7:0024",
+        "0000950170-24-087843:8:0001",
+        "0000950170-24-087843:8:0122"
+      ],
+      "evidence_rank": 2,
+      "evidence_recall@5": 1.0,
+      "evidence_rr": 0.5
+    },
+    {
+      "id": "yoy_change-x005",
+      "category": "yoy_change",
+      "question": "By what percentage did NVIDIA's operating income change from fiscal year 2023 to fiscal year 2024?",
+      "gold_value": 680.59,
+      "gold_unit": "percent",
+      "gold_answer": "+680.59% (from 4,224,000,000.00 to 32,972,000,000.00 USD, XBRL OperatingIncomeLoss)",
+      "inputs": [
+        32972000000.0,
+        4224000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "NVDA",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0001045810-23-000017:7:0009",
+        "0001045810-24-000029:7:0010",
+        "0001045810-24-000029:7:0004",
+        "0001045810-24-000029:7:0009",
+        "0001045810-24-000029:7:0014"
+      ],
+      "first_relevant_rank": 2,
+      "recall@5": 1.0,
+      "reciprocal_rank": 0.5,
+      "retrieval_s": 0.021,
+      "evidence_chunks": [
+        "0001045810-24-000029:7:0004",
+        "0001045810-24-000029:7:0014",
+        "0001045810-24-000029:15:0006",
+        "0001045810-24-000029:15:0093"
+      ],
+      "evidence_rank": 3,
+      "evidence_recall@5": 1.0,
+      "evidence_rr": 0.3333333333333333
+    },
+    {
+      "id": "yoy_change-x006",
+      "category": "yoy_change",
+      "question": "By what percentage did Walmart's operating income change from fiscal year 2023 to fiscal year 2024?",
+      "gold_value": 32.23,
+      "gold_unit": "percent",
+      "gold_answer": "+32.23% (from 20,428,000,000.00 to 27,012,000,000.00 USD, XBRL OperatingIncomeLoss)",
+      "inputs": [
+        27012000000.0,
+        20428000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "WMT",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000104169-24-000056:7:0007",
+        "0000104169-24-000056:7:0022",
+        "0000104169-24-000056:1:0011",
+        "0000104169-24-000056:7:0019",
+        "0000104169-24-000056:7:0024"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.024,
+      "evidence_chunks": [
+        "0000104169-24-000056:7:0007",
+        "0000104169-24-000056:7:0010",
+        "0000104169-24-000056:7:0019",
+        "0000104169-24-000056:8:0006",
+        "0000104169-24-000056:8:0094"
+      ],
+      "evidence_rank": 1,
+      "evidence_recall@5": 1.0,
+      "evidence_rr": 1.0
+    },
+    {
+      "id": "yoy_change-x007",
+      "category": "yoy_change",
+      "question": "By what percentage did Home Depot's operating income change from fiscal year 2023 to fiscal year 2024?",
+      "gold_value": -0.75,
+      "gold_unit": "percent",
+      "gold_answer": "-0.75% (from 21,689,000,000.00 to 21,526,000,000.00 USD, XBRL OperatingIncomeLoss)",
+      "inputs": [
+        21526000000.0,
+        21689000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "HD",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000354950-24-000062:8:0081",
+        "0000354950-25-000085:7:0005",
+        "0000354950-25-000085:7:0001",
+        "0000354950-24-000062:2:0000",
+        "0000354950-25-000085:8:0035"
+      ],
+      "first_relevant_rank": 2,
+      "recall@5": 1.0,
+      "reciprocal_rank": 0.5,
+      "retrieval_s": 0.022,
+      "evidence_chunks": [
+        "0000354950-25-000085:7:0005",
+        "0000354950-25-000085:7:0012",
+        "0000354950-25-000085:8:0009"
+      ],
+      "evidence_rank": 2,
+      "evidence_recall@5": 1.0,
+      "evidence_rr": 0.5
+    },
+    {
+      "id": "yoy_change-x008",
+      "category": "yoy_change",
+      "question": "By what percentage did Apple's diluted earnings per share change from fiscal year 2023 to fiscal year 2024?",
+      "gold_value": -0.82,
+      "gold_unit": "percent",
+      "gold_answer": "-0.82% (from 6.13 to 6.08 USD/shares, XBRL EarningsPerShareDiluted)",
+      "inputs": [
+        6.08,
+        6.13
+      ],
+      "inputs_unit": "USD/shares",
+      "gold_sources": [
+        {
+          "ticker": "AAPL",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000320193-24-000123:8:0017",
+        "0000320193-24-000123:8:0018",
+        "0000320193-24-000123:8:0016",
+        "0000320193-23-000106:8:0017",
+        "0000320193-23-000106:8:0018"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.019,
+      "evidence_chunks": [
+        "0000320193-24-000123:8:0003",
+        "0000320193-24-000123:8:0017"
+      ],
+      "evidence_rank": 1,
+      "evidence_recall@5": 1.0,
+      "evidence_rr": 1.0
+    },
+    {
+      "id": "yoy_change-x009",
+      "category": "yoy_change",
+      "question": "By what percentage did Microsoft's diluted earnings per share change from fiscal year 2023 to fiscal year 2024?",
+      "gold_value": 21.9,
+      "gold_unit": "percent",
+      "gold_answer": "+21.90% (from 9.68 to 11.80 USD/shares, XBRL EarningsPerShareDiluted)",
+      "inputs": [
+        11.8,
+        9.68
+      ],
+      "inputs_unit": "USD/shares",
+      "gold_sources": [
+        {
+          "ticker": "MSFT",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000950170-24-087843:7:0010",
+        "0000950170-24-087843:7:0011",
+        "0000950170-24-087843:8:0025",
+        "0000950170-24-087843:7:0024",
+        "0000950170-23-035122:7:0010"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.021,
+      "evidence_chunks": [
+        "0000950170-24-087843:7:0010",
+        "0000950170-24-087843:7:0024",
+        "0000950170-24-087843:8:0001",
+        "0000950170-24-087843:8:0025"
+      ],
+      "evidence_rank": 1,
+      "evidence_recall@5": 1.0,
+      "evidence_rr": 1.0
+    },
+    {
+      "id": "yoy_change-x010",
+      "category": "yoy_change",
+      "question": "By what percentage did NVIDIA's diluted earnings per share change from fiscal year 2023 to fiscal year 2024?",
+      "gold_value": 585.63,
+      "gold_unit": "percent",
+      "gold_answer": "+585.63% (from 1.74 to 11.93 USD/shares, XBRL EarningsPerShareDiluted)",
+      "inputs": [
+        11.93,
+        1.74
+      ],
+      "inputs_unit": "USD/shares",
+      "gold_sources": [
+        {
+          "ticker": "NVDA",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0001045810-24-000029:7:0004",
+        "0001045810-24-000029:7:0009",
+        "0001045810-24-000029:15:0038",
+        "0001045810-23-000017:7:0003",
+        "0001045810-24-000029:15:0039"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.02,
+      "evidence_chunks": [
+        "0001045810-24-000029:7:0004",
+        "0001045810-24-000029:15:0006",
+        "0001045810-24-000029:15:0039"
+      ],
+      "evidence_rank": 1,
+      "evidence_recall@5": 1.0,
+      "evidence_rr": 1.0
+    },
+    {
+      "id": "yoy_change-x011",
+      "category": "yoy_change",
+      "question": "By what percentage did Walmart's diluted earnings per share change from fiscal year 2023 to fiscal year 2024?",
+      "gold_value": 34.51,
+      "gold_unit": "percent",
+      "gold_answer": "+34.51% (from 1.42 to 1.91 USD/shares, XBRL EarningsPerShareDiluted)",
+      "inputs": [
+        1.91,
+        1.42
+      ],
+      "inputs_unit": "USD/shares",
+      "gold_sources": [
+        {
+          "ticker": "WMT",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000104169-24-000056:7:0022",
+        "0000104169-24-000056:7:0021",
+        "0000104169-23-000020:7:0023",
+        "0000104169-24-000056:8:0030",
+        "0000104169-23-000020:7:0022"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.033,
+      "evidence_chunks": [
+        "0000104169-24-000056:7:0021",
+        "0000104169-24-000056:8:0006",
+        "0000104169-24-000056:8:0031"
+      ],
+      "evidence_rank": 2,
+      "evidence_recall@5": 1.0,
+      "evidence_rr": 0.5
+    },
+    {
+      "id": "yoy_change-x012",
+      "category": "yoy_change",
+      "question": "By what percentage did Home Depot's diluted earnings per share change from fiscal year 2023 to fiscal year 2024?",
+      "gold_value": -1.32,
+      "gold_unit": "percent",
+      "gold_answer": "-1.32% (from 15.11 to 14.91 USD/shares, XBRL EarningsPerShareDiluted)",
+      "inputs": [
+        14.91,
+        15.11
+      ],
+      "inputs_unit": "USD/shares",
+      "gold_sources": [
+        {
+          "ticker": "HD",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000354950-25-000085:7:0007",
+        "0000354950-24-000062:7:0005",
+        "0000354950-24-000062:7:0002",
+        "0000354950-25-000085:7:0011",
+        "0000354950-25-000085:8:0009"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.033,
+      "evidence_chunks": [
+        "0000354950-25-000085:7:0007",
+        "0000354950-25-000085:7:0011",
+        "0000354950-25-000085:8:0009"
+      ],
+      "evidence_rank": 1,
+      "evidence_recall@5": 1.0,
+      "evidence_rr": 1.0
+    },
+    {
+      "id": "yoy_change-x013",
+      "category": "yoy_change",
+      "question": "By what percentage did Goldman Sachs's diluted earnings per share change from fiscal year 2023 to fiscal year 2024?",
+      "gold_value": 77.26,
+      "gold_unit": "percent",
+      "gold_answer": "+77.26% (from 22.87 to 40.54 USD/shares, XBRL EarningsPerShareDiluted)",
+      "inputs": [
+        40.54,
+        22.87
+      ],
+      "inputs_unit": "USD/shares",
+      "gold_sources": [
+        {
+          "ticker": "GS",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000886982-25-000005:8:0292",
+        "0000886982-24-000006:8:0294",
+        "0000886982-24-000006:8:0293",
+        "0000886982-25-000005:8:0291",
+        "0000886982-25-000005:7:0014"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.073,
+      "evidence_chunks": [
+        "0000886982-25-000005:7:0004",
+        "0000886982-25-000005:7:0014",
+        "0000886982-25-000005:8:0007",
+        "0000886982-25-000005:8:0292"
+      ],
+      "evidence_rank": 1,
+      "evidence_recall@5": 1.0,
+      "evidence_rr": 1.0
+    },
+    {
+      "id": "ratio-x001",
+      "category": "ratio",
+      "question": "What was Apple's net margin for fiscal year 2024?",
+      "gold_value": 23.97,
+      "gold_unit": "percent",
+      "gold_answer": "23.97% (net income 93,736,000,000 / total revenue 391,035,000,000 USD, XBRL NetIncomeLoss and RevenueFromContractWithCustomerExcludingAssessedTax)",
+      "inputs": [
+        93736000000.0,
+        391035000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "AAPL",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000320193-24-000123:7:0004",
+        "0000320193-24-000123:6:0000",
+        "0000320193-24-000123:7:0007",
+        "0000320193-24-000123:7:0006",
+        "0000320193-24-000123:8:0020"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.015,
+      "evidence_chunks": [
+        "0000320193-24-000123:8:0003"
+      ],
+      "evidence_rank": null,
+      "evidence_recall@5": 0.0,
+      "evidence_rr": 0.0
+    },
+    {
+      "id": "ratio-x002",
+      "category": "ratio",
+      "question": "What was Microsoft's net margin for fiscal year 2024?",
+      "gold_value": 35.96,
+      "gold_unit": "percent",
+      "gold_answer": "35.96% (net income 88,136,000,000 / total revenue 245,122,000,000 USD, XBRL NetIncomeLoss and RevenueFromContractWithCustomerExcludingAssessedTax)",
+      "inputs": [
+        88136000000.0,
+        245122000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "MSFT",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000950170-24-087843:8:0030",
+        "0000950170-24-087843:8:0050",
+        "0000950170-24-087843:8:0060",
+        "0000950170-24-087843:8:0116",
+        "0000950170-24-087843:8:0028"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.017,
+      "evidence_chunks": [
+        "0000950170-24-087843:7:0010",
+        "0000950170-24-087843:8:0001"
+      ],
+      "evidence_rank": null,
+      "evidence_recall@5": 0.0,
+      "evidence_rr": 0.0
+    },
+    {
+      "id": "ratio-x003",
+      "category": "ratio",
+      "question": "What was NVIDIA's net margin for fiscal year 2024?",
+      "gold_value": 48.85,
+      "gold_unit": "percent",
+      "gold_answer": "48.85% (net income 29,760,000,000 / total revenue 60,922,000,000 USD, XBRL NetIncomeLoss and Revenues)",
+      "inputs": [
+        29760000000.0,
+        60922000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "NVDA",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0001045810-24-000029:7:0016",
+        "0001045810-24-000029:7:0004",
+        "0001045810-24-000029:7:0017",
+        "0001045810-24-000029:7:0019",
+        "0001045810-24-000029:7:0023"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.016,
+      "evidence_chunks": [
+        "0001045810-24-000029:7:0004",
+        "0001045810-24-000029:15:0006"
+      ],
+      "evidence_rank": 2,
+      "evidence_recall@5": 1.0,
+      "evidence_rr": 0.5
+    },
+    {
+      "id": "ratio-x004",
+      "category": "ratio",
+      "question": "What was Walmart's net margin for fiscal year 2024?",
+      "gold_value": 2.39,
+      "gold_unit": "percent",
+      "gold_answer": "2.39% (net income 15,511,000,000 / total revenue 648,125,000,000 USD, XBRL NetIncomeLoss and Revenues)",
+      "inputs": [
+        15511000000.0,
+        648125000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "WMT",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000104169-24-000056:8:0101",
+        "0000104169-24-000056:8:0099",
+        "0000104169-24-000056:7:0031",
+        "0000104169-24-000056:7:0025",
+        "0000104169-24-000056:7:0023"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.016,
+      "evidence_chunks": [
+        "0000104169-24-000056:8:0006"
+      ],
+      "evidence_rank": null,
+      "evidence_recall@5": 0.0,
+      "evidence_rr": 0.0
+    },
+    {
+      "id": "ratio-x005",
+      "category": "ratio",
+      "question": "What was Home Depot's net margin for fiscal year 2024?",
+      "gold_value": 9.28,
+      "gold_unit": "percent",
+      "gold_answer": "9.28% (net income 14,806,000,000 / total revenue 159,514,000,000 USD, XBRL NetIncomeLoss and RevenueFromContractWithCustomerExcludingAssessedTax)",
+      "inputs": [
+        14806000000.0,
+        159514000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "HD",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000354950-25-000085:8:0048",
+        "0000354950-25-000085:8:0050",
+        "0000354950-25-000085:6:0000",
+        "0000354950-25-000085:8:0044",
+        "0000354950-25-000085:7:0002"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.016,
+      "evidence_chunks": [
+        "0000354950-25-000085:7:0005",
+        "0000354950-25-000085:8:0009"
+      ],
+      "evidence_rank": null,
+      "evidence_recall@5": 0.0,
+      "evidence_rr": 0.0
+    },
+    {
+      "id": "ratio-x006",
+      "category": "ratio",
+      "question": "What was Goldman Sachs's net margin for fiscal year 2024?",
+      "gold_value": 26.68,
+      "gold_unit": "percent",
+      "gold_answer": "26.68% (net income 14,276,000,000 / total revenue 53,512,000,000 USD, XBRL NetIncomeLoss and RevenuesNetOfInterestExpense)",
+      "inputs": [
+        14276000000.0,
+        53512000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "GS",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000886982-25-000005:7:0058",
+        "0000886982-25-000005:1:0061",
+        "0000886982-25-000005:1:0047",
+        "0000886982-25-000005:1:0038",
+        "0000886982-25-000005:7:0039"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.03,
+      "evidence_chunks": [
+        "0000886982-25-000005:7:0014",
+        "0000886982-25-000005:8:0007",
+        "0000886982-25-000005:8:0312",
+        "0000886982-25-000005:8:0318"
+      ],
+      "evidence_rank": null,
+      "evidence_recall@5": 0.0,
+      "evidence_rr": 0.0
+    },
+    {
+      "id": "ratio-x007",
+      "category": "ratio",
+      "question": "What was Apple's operating margin for fiscal year 2024?",
+      "gold_value": 31.51,
+      "gold_unit": "percent",
+      "gold_answer": "31.51% (operating income 123,216,000,000 / total revenue 391,035,000,000 USD, XBRL OperatingIncomeLoss and RevenueFromContractWithCustomerExcludingAssessedTax)",
+      "inputs": [
+        123216000000.0,
+        391035000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "AAPL",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000320193-24-000123:8:0064",
+        "0000320193-24-000123:7:0007",
+        "0000320193-24-000123:6:0000",
+        "0000320193-24-000123:7:0006",
+        "0000320193-24-000123:8:0020"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.015,
+      "evidence_chunks": [
+        "0000320193-24-000123:8:0003"
+      ],
+      "evidence_rank": null,
+      "evidence_recall@5": 0.0,
+      "evidence_rr": 0.0
+    },
+    {
+      "id": "ratio-x008",
+      "category": "ratio",
+      "question": "What was Microsoft's operating margin for fiscal year 2024?",
+      "gold_value": 44.64,
+      "gold_unit": "percent",
+      "gold_answer": "44.64% (operating income 109,433,000,000 / total revenue 245,122,000,000 USD, XBRL OperatingIncomeLoss and RevenueFromContractWithCustomerExcludingAssessedTax)",
+      "inputs": [
+        109433000000.0,
+        245122000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "MSFT",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000950170-24-087843:7:0009",
+        "0000950170-24-087843:7:0011",
+        "0000950170-24-087843:8:0116",
+        "0000950170-24-087843:8:0061",
+        "0000950170-24-087843:7:0010"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.017,
+      "evidence_chunks": [
+        "0000950170-24-087843:7:0010",
+        "0000950170-24-087843:7:0012",
+        "0000950170-24-087843:8:0001",
+        "0000950170-24-087843:8:0122"
+      ],
+      "evidence_rank": 5,
+      "evidence_recall@5": 1.0,
+      "evidence_rr": 0.2
+    },
+    {
+      "id": "ratio-x009",
+      "category": "ratio",
+      "question": "What was NVIDIA's operating margin for fiscal year 2024?",
+      "gold_value": 54.12,
+      "gold_unit": "percent",
+      "gold_answer": "54.12% (operating income 32,972,000,000 / total revenue 60,922,000,000 USD, XBRL OperatingIncomeLoss and Revenues)",
+      "inputs": [
+        32972000000.0,
+        60922000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "NVDA",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0001045810-24-000029:7:0013",
+        "0001045810-24-000029:7:0004",
+        "0001045810-24-000029:7:0016",
+        "0001045810-24-000029:7:0017",
+        "0001045810-24-000029:15:0027"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.015,
+      "evidence_chunks": [
+        "0001045810-24-000029:7:0004",
+        "0001045810-24-000029:15:0006",
+        "0001045810-24-000029:15:0093"
+      ],
+      "evidence_rank": 2,
+      "evidence_recall@5": 1.0,
+      "evidence_rr": 0.5
+    },
+    {
+      "id": "ratio-x010",
+      "category": "ratio",
+      "question": "What was Walmart's operating margin for fiscal year 2024?",
+      "gold_value": 4.17,
+      "gold_unit": "percent",
+      "gold_answer": "4.17% (operating income 27,012,000,000 / total revenue 648,125,000,000 USD, XBRL OperatingIncomeLoss and Revenues)",
+      "inputs": [
+        27012000000.0,
+        648125000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "WMT",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000104169-24-000056:7:0000",
+        "0000104169-24-000056:7:0025",
+        "0000104169-24-000056:7:0007",
+        "0000104169-24-000056:7:0006",
+        "0000104169-24-000056:1C:0000"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.016,
+      "evidence_chunks": [
+        "0000104169-24-000056:7:0019",
+        "0000104169-24-000056:8:0006"
+      ],
+      "evidence_rank": null,
+      "evidence_recall@5": 0.0,
+      "evidence_rr": 0.0
+    },
+    {
+      "id": "ratio-x011",
+      "category": "ratio",
+      "question": "What was Home Depot's operating margin for fiscal year 2024?",
+      "gold_value": 13.49,
+      "gold_unit": "percent",
+      "gold_answer": "13.49% (operating income 21,526,000,000 / total revenue 159,514,000,000 USD, XBRL OperatingIncomeLoss and RevenueFromContractWithCustomerExcludingAssessedTax)",
+      "inputs": [
+        21526000000.0,
+        159514000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "HD",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000354950-25-000085:2:0000",
+        "0000354950-25-000085:6:0000",
+        "0000354950-25-000085:1A:0027",
+        "0000354950-25-000085:2:0006",
+        "0000354950-25-000085:7:0002"
+      ],
+      "first_relevant_rank": 5,
+      "recall@5": 1.0,
+      "reciprocal_rank": 0.2,
+      "retrieval_s": 0.017,
+      "evidence_chunks": [
+        "0000354950-25-000085:7:0005",
+        "0000354950-25-000085:8:0009",
+        "0000354950-25-000085:8:0037"
+      ],
+      "evidence_rank": null,
+      "evidence_recall@5": 0.0,
+      "evidence_rr": 0.0
+    },
+    {
+      "id": "comparison-x001",
+      "category": "comparison",
+      "question": "Which reported higher total revenue for its fiscal year 2024, Apple or Microsoft, and by how much?",
+      "gold_value": 145913000000.0,
+      "gold_unit": "USD",
+      "gold_answer": "Apple, by 145,913,000,000.00 USD (Apple 391,035,000,000.00; Microsoft 245,122,000,000.00; each company's own fiscal year)",
+      "key_points": [
+        "Apple"
+      ],
+      "inputs": [
+        391035000000.0,
+        245122000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "AAPL",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        },
+        {
+          "ticker": "MSFT",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000320193-24-000123:8:0016",
+        "0000320193-24-000123:7:0002",
+        "0000320193-24-000123:7:0001",
+        "0000950170-24-087843:8:0123",
+        "0000950170-24-087843:8:0029"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.033
+    },
+    {
+      "id": "comparison-x002",
+      "category": "comparison",
+      "question": "Which reported higher net income for its fiscal year 2024, Apple or Microsoft, and by how much?",
+      "gold_value": 5600000000.0,
+      "gold_unit": "USD",
+      "gold_answer": "Apple, by 5,600,000,000.00 USD (Apple 93,736,000,000.00; Microsoft 88,136,000,000.00; each company's own fiscal year)",
+      "key_points": [
+        "Apple"
+      ],
+      "inputs": [
+        93736000000.0,
+        88136000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "AAPL",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        },
+        {
+          "ticker": "MSFT",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000320193-24-000123:8:0016",
+        "0000320193-24-000123:8:0062",
+        "0000950170-24-087843:7:0022",
+        "0000950170-24-087843:8:0063",
+        "0000950170-24-087843:7:0011"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.032
+    },
+    {
+      "id": "comparison-x003",
+      "category": "comparison",
+      "question": "Which reported higher net income for its fiscal year 2024, NVIDIA or Microsoft, and by how much?",
+      "gold_value": 58376000000.0,
+      "gold_unit": "USD",
+      "gold_answer": "Microsoft, by 58,376,000,000.00 USD (NVIDIA 29,760,000,000.00; Microsoft 88,136,000,000.00; each company's own fiscal year)",
+      "key_points": [
+        "Microsoft"
+      ],
+      "inputs": [
+        29760000000.0,
+        88136000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "NVDA",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        },
+        {
+          "ticker": "MSFT",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0001045810-24-000029:7:0020",
+        "0001045810-24-000029:7:0013",
+        "0001045810-24-000029:7:0015",
+        "0000950170-24-087843:7:0022",
+        "0001045810-24-000029:15:0040"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.034
+    },
+    {
+      "id": "comparison-x004",
+      "category": "comparison",
+      "question": "Which reported higher total revenue for its fiscal year 2024, NVIDIA or Apple, and by how much?",
+      "gold_value": 330113000000.0,
+      "gold_unit": "USD",
+      "gold_answer": "Apple, by 330,113,000,000.00 USD (NVIDIA 60,922,000,000.00; Apple 391,035,000,000.00; each company's own fiscal year)",
+      "key_points": [
+        "Apple"
+      ],
+      "inputs": [
+        60922000000.0,
+        391035000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "NVDA",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        },
+        {
+          "ticker": "AAPL",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000320193-24-000123:8:0016",
+        "0001045810-24-000029:15:0098",
+        "0001045810-24-000029:7:0015",
+        "0001045810-24-000029:7:0016",
+        "0001045810-24-000029:7:0017"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.031
+    },
+    {
+      "id": "comparison-x005",
+      "category": "comparison",
+      "question": "Which reported higher total revenue for its fiscal year 2024, Walmart or Home Depot, and by how much?",
+      "gold_value": 488611000000.0,
+      "gold_unit": "USD",
+      "gold_answer": "Walmart, by 488,611,000,000.00 USD (Walmart 648,125,000,000.00; Home Depot 159,514,000,000.00; each company's own fiscal year)",
+      "key_points": [
+        "Walmart"
+      ],
+      "inputs": [
+        648125000000.0,
+        159514000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "WMT",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        },
+        {
+          "ticker": "HD",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000354950-25-000085:8:0050",
+        "0000354950-25-000085:8:0046",
+        "0000104169-24-000056:8:0095",
+        "0000354950-25-000085:8:0048",
+        "0000104169-24-000056:7:0020"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.033
+    },
+    {
+      "id": "comparison-x006",
+      "category": "comparison",
+      "question": "Which reported higher net income for its fiscal year 2024, Walmart or Home Depot, and by how much?",
+      "gold_value": 705000000.0,
+      "gold_unit": "USD",
+      "gold_answer": "Walmart, by 705,000,000.00 USD (Walmart 15,511,000,000.00; Home Depot 14,806,000,000.00; each company's own fiscal year)",
+      "key_points": [
+        "Walmart"
+      ],
+      "inputs": [
+        15511000000.0,
+        14806000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "WMT",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        },
+        {
+          "ticker": "HD",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000104169-24-000056:7:0021",
+        "0000354950-25-000085:8:0011",
+        "0000354950-25-000085:8:0135",
+        "0000354950-25-000085:8:0037",
+        "0000354950-25-000085:8:0136"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.033
+    },
+    {
+      "id": "comparison-x007",
+      "category": "comparison",
+      "question": "Which reported higher operating income for its fiscal year 2024, Home Depot or Walmart, and by how much?",
+      "gold_value": 5486000000.0,
+      "gold_unit": "USD",
+      "gold_answer": "Walmart, by 5,486,000,000.00 USD (Home Depot 21,526,000,000.00; Walmart 27,012,000,000.00; each company's own fiscal year)",
+      "key_points": [
+        "Walmart"
+      ],
+      "inputs": [
+        21526000000.0,
+        27012000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "HD",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        },
+        {
+          "ticker": "WMT",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000354950-25-000085:7:0010",
+        "0000104169-24-000056:7:0007",
+        "0000104169-24-000056:7:0027",
+        "0000354950-25-000085:8:0033",
+        "0000104169-24-000056:8:0029"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.033
+    },
+    {
+      "id": "comparison-x008",
+      "category": "comparison",
+      "question": "Which reported higher net income for its fiscal year 2024, Goldman Sachs or NVIDIA, and by how much?",
+      "gold_value": 15484000000.0,
+      "gold_unit": "USD",
+      "gold_answer": "NVIDIA, by 15,484,000,000.00 USD (Goldman Sachs 14,276,000,000.00; NVIDIA 29,760,000,000.00; each company's own fiscal year)",
+      "key_points": [
+        "NVIDIA"
+      ],
+      "inputs": [
+        14276000000.0,
+        29760000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "GS",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        },
+        {
+          "ticker": "NVDA",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000886982-25-000005:7:0022",
+        "0001045810-24-000029:7:0020",
+        "0000886982-25-000005:7:0013",
+        "0000886982-25-000005:7:0039",
+        "0001045810-24-000029:7:0013"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.053
+    },
+    {
+      "id": "comparison-x009",
+      "category": "comparison",
+      "question": "Which reported higher total revenue for its fiscal year 2024, Microsoft or NVIDIA, and by how much?",
+      "gold_value": 184200000000.0,
+      "gold_unit": "USD",
+      "gold_answer": "Microsoft, by 184,200,000,000.00 USD (Microsoft 245,122,000,000.00; NVIDIA 60,922,000,000.00; each company's own fiscal year)",
+      "key_points": [
+        "Microsoft"
+      ],
+      "inputs": [
+        245122000000.0,
+        60922000000.0
+      ],
+      "inputs_unit": "USD",
+      "gold_sources": [
+        {
+          "ticker": "MSFT",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        },
+        {
+          "ticker": "NVDA",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0001045810-24-000029:15:0098",
+        "0001045810-24-000029:7:0015",
+        "0001045810-24-000029:7:0016",
+        "0001045810-24-000029:7:0017",
+        "0001045810-24-000029:7:0011"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.022
+    },
+    {
+      "id": "comparison-x010",
+      "category": "comparison",
+      "question": "Which reported higher diluted earnings per share for its fiscal year 2024, Apple or Home Depot, and by how much?",
+      "gold_value": 8.83,
+      "gold_unit": "USD/shares",
+      "gold_answer": "Home Depot, by 8.83 USD/shares (Apple 6.08; Home Depot 14.91; each company's own fiscal year)",
+      "key_points": [
+        "Home Depot"
+      ],
+      "inputs": [
+        6.08,
+        14.91
+      ],
+      "inputs_unit": "USD/shares",
+      "gold_sources": [
+        {
+          "ticker": "AAPL",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        },
+        {
+          "ticker": "HD",
+          "fiscal_year": 2024,
+          "items": [
+            "7",
+            "8",
+            "15"
+          ]
+        }
+      ],
+      "expect_refusal": false,
+      "reviewed": false,
+      "set": "dev_extra",
+      "retrieved": [
+        "0000354950-25-000085:7:0011",
+        "0000354950-25-000085:7:0003",
+        "0000320193-24-000123:8:0016",
+        "0000354950-25-000085:8:0009",
+        "0000320193-24-000123:8:0017"
+      ],
+      "first_relevant_rank": 1,
+      "recall@5": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieval_s": 0.02
     }
   ]
 }
