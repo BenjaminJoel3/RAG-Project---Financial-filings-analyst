@@ -48,7 +48,11 @@ from filings_rag.query import filters_for
 from filings_rag.retrieval import MODES, Retriever
 
 NUMERIC = ("figure_lookup", "yoy_change", "ratio", "comparison", "ambiguous")
-DEFAULT_GOLDEN = (Path("evals/golden/dev.jsonl"), Path("evals/golden/dev_extra.jsonl"))
+DEFAULT_GOLDEN = (
+    Path("evals/golden/dev.jsonl"),
+    Path("evals/golden/dev_extra.jsonl"),
+    Path("evals/golden/dev_v2.jsonl"),
+)
 MAIN_SET = "dev"  # the original 68 items: "overall" is always scored on these
 
 
@@ -129,6 +133,9 @@ def summarise(results: list[dict], k: int) -> dict:
     summary = {"overall": block(main), "by_category": by_category(main), "ci95": ci95(main, k)}
     if any("answer" in r for r in results):
         summary["failures"] = breakdown(main)
+    if sets:
+        # Golden set v2 dev score: every dev item, original and added.
+        summary["all_dev"] = block(results)
     summary["sets"] = {
         name: {"overall": block(rows), "by_category": by_category(rows)}
         | ({"failures": breakdown(rows)} if any("answer" in r for r in rows) else {})
@@ -205,6 +212,17 @@ def markdown(report: dict, baseline: dict | None) -> str:
         ]
     if "failures" in summary:
         lines += ["", "Wrong answers by cause:", "", _failure_table(summary["failures"])]
+    if "all_dev" in summary:
+        everything = summary["all_dev"]
+        names = list(everything)
+        lines += [
+            "",
+            f"## All dev items ({everything['items']}): golden set v2 dev score",
+            "",
+            "| " + " | ".join(names) + " |",
+            "|" + " --- |" * len(names),
+            "| " + " | ".join(str(everything[n]) for n in names) + " |",
+        ]
     for name, block in summary.get("sets", {}).items():
         set_metrics = list(block["overall"])
         lines += [

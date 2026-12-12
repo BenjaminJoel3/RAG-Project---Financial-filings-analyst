@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from filings_rag.corpus import corpus_files, read_jsonl
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,3 +81,21 @@ def test_stage_4_items_list_their_inputs():
         assert len(r["inputs"]) == 2 and r["inputs_unit"], r["id"]
         if r["category"] == "comparison":
             assert len(r["gold_sources"]) == 2 and r["key_points"], r["id"]
+
+
+def test_sealed_test_split_is_untouched():
+    from filings_rag.evaluation.golden import check_seal
+
+    test = GOLDEN.with_name("test.jsonl")
+    if not test.exists():
+        pytest.skip("test split not sealed yet")
+    check_seal(test)  # raises if test.jsonl differs from test.sha256
+
+
+def test_v2_manual_items_are_refusals():
+    manual = GOLDEN.with_name("v2_manual.jsonl")
+    rows = list(read_jsonl(manual))
+    assert {r["category"] for r in rows} <= {"refusal", "adversarial", "narrative"}
+    for r in rows:
+        assert r["expect_refusal"] == (r["category"] != "narrative"), r["id"]
+    assert len({r["id"] for r in rows}) == len(rows)
