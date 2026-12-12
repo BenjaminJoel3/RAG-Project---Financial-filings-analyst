@@ -178,3 +178,42 @@ def test_fiscal_year_comes_from_xbrl_when_it_differs_from_the_period_end_year(tm
     assert [f.accession_number for f in filings] == ["0000000123-25-000500"]
     assert filings[0].fiscal_year == 2024
     assert filings[0].report_date.year == 2025
+
+
+def test_labels_follow_the_companys_convention_when_one_filing_is_mis_tagged():
+    from datetime import date
+
+    from filings_rag.ingest.edgar import consistent_labels
+
+    # Kroger-style years ending in early February, named after the previous calendar year.
+    # The FY2023 filing is mis-tagged as 2024 in XBRL, which would give two "fiscal 2024"s.
+    filings = [
+        ("a21", date(2022, 1, 29), 2021),
+        ("a22", date(2023, 1, 28), 2022),
+        ("a23", date(2024, 2, 3), 2024),
+        ("a24", date(2025, 2, 1), 2024),
+        ("a25", date(2026, 1, 31), 2025),
+    ]
+    assert consistent_labels(filings) == {
+        "a21": 2021,
+        "a22": 2022,
+        "a23": 2023,
+        "a24": 2024,
+        "a25": 2025,
+    }
+
+
+def test_labels_for_years_ending_in_the_first_days_of_january_and_without_xbrl():
+    from datetime import date
+
+    from filings_rag.ingest.edgar import consistent_labels
+
+    # A 52/53-week year ending January 2, 2021 is fiscal 2020 when the company names years
+    # after the December they mostly cover.
+    filings = [
+        ("a", date(2021, 1, 2), 2020),
+        ("b", date(2021, 12, 31), 2021),
+        ("c", date(2023, 12, 30), None),
+    ]
+    assert consistent_labels(filings) == {"a": 2020, "b": 2021, "c": 2023}
+    assert consistent_labels([("x", date(2024, 9, 28), None)]) == {}
