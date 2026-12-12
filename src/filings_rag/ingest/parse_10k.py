@@ -175,5 +175,48 @@ def split_items(text: str) -> list[Section]:
     ]
 
 
+# Some filers (JPMorgan, among the large banks) file the annual report as an exhibit-like
+# block and answer Items 7 and 8 with page references: "... appears on pages 52-167".
+_POINTER = re.compile(r"\b(?:appears?|appear|set forth|included)\b[^.]{0,80}\bpages?\s+\d", re.I)
+_MDNA_LINE = re.compile(r"^management[’']s discussion and analysis\s*$", re.I | re.M)
+_AUDIT_LINE = re.compile(r"^report of independent registered public accounting firm", re.I | re.M)
+_GLOSSARY_LINE = re.compile(r"^glossary of terms", re.I | re.M)
+POINTER_MAX_CHARS = 3000
+
+
+def remap_cross_reference(sections: list[Section]) -> list[Section]:
+    """Move MD&A and the financial statements to Items 7 and 8 when the filing only points
+    to them by page number and prints them inside another Item (in practice Item 15).
+
+    The pointer text is kept at the top of each Item. Everything not moved stays where it
+    was. Filings with the standard layout are returned unchanged.
+    """
+    by_item = {s.item: s for s in sections}
+    mdna, statements = by_item.get("7"), by_item.get("8")
+    if not mdna or not statements:
+        return sections
+    if len(mdna.text) > POINTER_MAX_CHARS or not _POINTER.search(mdna.text):
+        return sections
+    hosts = []
+    for s in sections:
+        start = _MDNA_LINE.search(s.text) if s.item not in ("7", "8") else None
+        audit = _AUDIT_LINE.search(s.text, start.end()) if start else None
+        if audit:
+            hosts.append((len(s.text), s, start, audit))
+    if not hosts:
+        return sections
+    _, host, start, audit = max(hosts, key=lambda h: h[0])
+    text = host.text
+    glossary = _GLOSSARY_LINE.search(text, audit.end())
+    end = glossary.start() if glossary else len(text)
+
+    moved = {
+        "7": mdna.text + "\n\n" + text[start.start() : audit.start()].strip(),
+        "8": statements.text + "\n\n" + text[audit.start() : end].strip(),
+        host.item: (text[: start.start()] + "\n\n" + text[end:]).strip(),
+    }
+    return [Section(item=s.item, title=s.title, text=moved.get(s.item, s.text)) for s in sections]
+
+
 def parse_10k(html: str) -> list[Section]:
-    return split_items(html_to_text(html))
+    return remap_cross_reference(split_items(html_to_text(html)))
