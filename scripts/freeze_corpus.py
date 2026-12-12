@@ -5,6 +5,8 @@ gzipped copies to evals/corpus/, replacing what is there. Facts are cut to 10-K 
 dei values for periods ending in the earliest fiscal year covered minus two, which keeps
 every figure a 10-K in the corpus reports, prior-year columns included. The manifest lists
 every filing and the SHA-256 of every file, so a changed corpus is visible in review.
+Filings that ingest.py marked non_standard or failed are left out and listed in the
+manifest with the reason.
 
 Usage:
     python scripts/ingest.py                      # about 100 filings into data/
@@ -49,6 +51,9 @@ def main() -> None:
     if not chunk_files:
         raise SystemExit(f"no chunk files under {args.source / 'chunks'}; run ingest.py first")
 
+    report_path = args.source / "ingest_report.json"
+    report = json.loads(report_path.read_text()) if report_path.exists() else {}
+    excluded = {key: entry for key, entry in sorted(report.items()) if entry.get("status") != "ok"}
     filings: dict[str, list[dict]] = defaultdict(list)
     staged = Path(str(DEST) + ".new")
     shutil.rmtree(staged, ignore_errors=True)
@@ -56,6 +61,8 @@ def main() -> None:
     (staged / "facts").mkdir(parents=True)
 
     for path in chunk_files:
+        if path.name.split(".")[0] in excluded:
+            continue
         rows = list(read_jsonl(path))
         if not rows:
             continue
@@ -94,6 +101,8 @@ def main() -> None:
         },
         "filing_count": sum(len(f) for f in filings.values()),
         "facts_period_end_from": cutoff,
+        # Filings left out, with ingest.py's reason (no MD&A in the 10-K body, and so on).
+        "excluded": excluded,
         "sha256": files,
     }
     (staged / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
@@ -104,6 +113,8 @@ def main() -> None:
         f"froze {manifest['filing_count']} filings from {len(filings)} companies into {DEST} "
         f"({size:.1f} MB); facts from {cutoff}"
     )
+    for key, entry in excluded.items():
+        print(f"  left out {key}: {entry['status']} ({entry.get('reason', '')})")
 
 
 if __name__ == "__main__":

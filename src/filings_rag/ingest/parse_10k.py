@@ -161,6 +161,10 @@ def split_items(text: str) -> list[Section]:
     its heading and the next heading, which is the real section.
     """
     matches = _heading_matches(text)
+    if not matches:
+        # No "Item N." headings at all (some banks file the annual report with only a
+        # cross-reference index). The caller decides what to do with such a filing.
+        return []
     best: dict[str, str] = {}
     for current, following in zip(matches, matches[1:] + [None], strict=True):
         item = current.group(1).upper()
@@ -177,8 +181,17 @@ def split_items(text: str) -> list[Section]:
 
 # Some filers (JPMorgan, among the large banks) file the annual report as an exhibit-like
 # block and answer Items 7 and 8 with page references: "... appears on pages 52-167".
-_POINTER = re.compile(r"\b(?:appears?|appear|set forth|included)\b[^.]{0,80}\bpages?\s+\d", re.I)
-_MDNA_LINE = re.compile(r"^management[’']s discussion and analysis\s*$", re.I | re.M)
+_POINTER = re.compile(
+    r"\b(?:appears?|set forth|included)\b[^.]{0,80}\bpages?\s+\d"
+    r"|\bincorporated\b[^.]{0,40}\bby reference\b",
+    re.I,
+)
+# The MD&A heading or running header: a short line that starts with the name.
+_MDNA_LINE = re.compile(
+    r"^management[’']s discussion and analysis(?: of financial condition and results of "
+    r"operations)?\s*$",
+    re.I | re.M,
+)
 _AUDIT_LINE = re.compile(r"^report of independent registered public accounting firm", re.I | re.M)
 _GLOSSARY_LINE = re.compile(r"^glossary of terms", re.I | re.M)
 POINTER_MAX_CHARS = 3000

@@ -107,3 +107,28 @@ def test_standard_layout_is_left_alone():
     # A short Item 7 that is not a page reference is left alone too.
     short = [section("7", "None."), section("8", "x"), section("15", ANNUAL_REPORT)]
     assert remap_cross_reference(short) == short
+
+
+def test_a_filing_without_item_headings_gives_no_sections():
+    from filings_rag.ingest.parse_10k import split_items
+
+    assert split_items("Annual report\nForm 10-K cross-reference index\nPage 12") == []
+
+
+def test_incorporated_by_reference_pointer_and_long_mdna_heading_are_remapped():
+    from filings_rag.ingest.parse_10k import remap_cross_reference
+
+    report = ANNUAL_REPORT.replace(
+        "Management’s discussion and analysis\nNet revenue",
+        "Management’s Discussion and Analysis of Financial Condition and Results of "
+        "Operations\nNet revenue",
+        1,
+    ).replace("Management’s discussion and analysis\nCredit", "Credit", 1)
+    sections = [
+        section("7", "The information is incorporated herein by reference."),
+        section("8", "Incorporated by reference to the 2024 Annual Report."),
+        section("15", report),
+    ]
+    out = {s.item: s.text for s in remap_cross_reference(sections)}
+    assert "Net revenue was $177.6 billion." in out["7"]
+    assert "| Total net revenue | 177,556 |" in out["8"]

@@ -1,5 +1,8 @@
 """Download, parse and chunk 10-K filings and XBRL facts into JSONL files under DATA_DIR.
 
+Writes DATA_DIR/ingest_report.json with a status per filing: ok, non_standard (Item 7
+missing or very short) or failed. freeze_corpus.py leaves out all but ok filings.
+
 Usage:
     python scripts/ingest.py                    # default ~20 companies, FY2021-2025
     python scripts/ingest.py --tickers AAPL MSFT --years 2023 2024
@@ -37,6 +40,8 @@ def main() -> None:
     chunks_dir.mkdir(parents=True, exist_ok=True)
     facts_dir.mkdir(parents=True, exist_ok=True)
 
+    report_path = settings.data_dir / "ingest_report.json"
+    report: dict[str, dict] = json.loads(report_path.read_text()) if report_path.exists() else {}
     for ticker in args.tickers:
         try:
             company = client.company(ticker)
@@ -49,34 +54,41 @@ def main() -> None:
             log.warning("%s: no 10-K found for fiscal years %s", ticker, sorted(missing))
 
         for filing in filings:
-            sections = parse_10k(client.download_filing(filing))
+            key = f"{ticker}_FY{filing.fiscal_year}"
+            try:
+                sections = parse_10k(client.download_filing(filing))
+            except Exception as exc:  # one bad filing must not stop the whole run
+                log.error("%s: could not parse: %s", key, exc)
+                report[key] = {"status": "failed", "reason": str(exc)}
+                continue
+            if not sections:
+                log.warning("%s: no Item headings found; skipped", key)
+                report[key] = {"status": "failed", "reason": "no Item headings"}
+                continue
             mdna = next((s for s in sections if s.item == "7"), None)
+            status = {"status": "ok"}
             if mdna is None or len(mdna.text) < 5000:
-                # Some filers (for example JPMorgan) publish the annual report with a
-                # cross-reference index instead of the standard Item layout.
-                log.warning(
-                    "%s FY%s: Item 7 missing or very short; non-standard layout?",
-                    ticker,
-                    filing.fiscal_year,
-                )
+                # Some filers (for example Wells Fargo) keep the annual report in a separate
+                # exhibit, so the 10-K itself has no MD&A or financial statements.
+                log.warning("%s: Item 7 missing or very short; non-standard layout?", key)
+                status = {
+                    "status": "non_standard",
+                    "reason": f"Item 7 has {len(mdna.text) if mdna else 0} characters",
+                }
             chunks = chunk_filing(filing, sections)
-            out = chunks_dir / f"{ticker}_FY{filing.fiscal_year}.jsonl"
+            out = chunks_dir / f"{key}.jsonl"
             with out.open("w") as fh:
                 for chunk in chunks:
                     fh.write(json.dumps(chunk.to_dict()) + "\n")
-            log.info(
-                "%s FY%s: %d sections, %d chunks",
-                ticker,
-                filing.fiscal_year,
-                len(sections),
-                len(chunks),
-            )
+            report[key] = {**status, "sections": len(sections), "chunks": len(chunks)}
+            log.info("%s: %d sections, %d chunks", key, len(sections), len(chunks))
 
         facts = client.company_facts(company)
         with (facts_dir / f"{ticker}.jsonl").open("w") as fh:
             for fact in facts:
                 fh.write(json.dumps(asdict(fact), default=str) + "\n")
         log.info("%s: %d XBRL facts", ticker, len(facts))
+        report_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
