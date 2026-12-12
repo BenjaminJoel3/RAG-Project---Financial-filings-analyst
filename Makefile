@@ -11,6 +11,7 @@ load:
 
 golden:
 	python scripts/build_golden.py
+	python scripts/build_golden_extra.py
 
 evidence:
 	python scripts/build_evidence.py

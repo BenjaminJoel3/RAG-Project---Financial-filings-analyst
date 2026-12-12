@@ -51,6 +51,24 @@ def evidence_chunks(chunks: Iterable[dict], values: list[float], unit: str) -> l
     return [c["chunk_id"] for c in chunks if states(c["text"], values[0], unit)]
 
 
+def gold_inputs(item: dict) -> tuple[list[float], str]:
+    """The reported figures an answer must read, and their unit.
+
+    Items generated from stage 4 on list them as "inputs"; the original year-on-year items
+    state them in the gold answer: "... (from 383,285,000,000 to 391,035,000,000 USD, ...)".
+    """
+    if item.get("inputs"):
+        return [float(v) for v in item["inputs"]], item["inputs_unit"]
+    if item["category"] == "figure_lookup":
+        return [float(item["gold_value"])], item["gold_unit"]
+    if item["category"] == "yoy_change":
+        match = re.search(r"from (-?[\d,.]+) to (-?[\d,.]+) (\S+?),", item["gold_answer"])
+        if match:
+            prior, current, unit = match.groups()
+            return [float(current.replace(",", "")), float(prior.replace(",", ""))], unit
+    return [], ""
+
+
 def first_evidence_rank(retrieved: list[str], evidence: Iterable[str]) -> int | None:
     wanted = set(evidence)
     for rank, chunk_id in enumerate(retrieved, start=1):
