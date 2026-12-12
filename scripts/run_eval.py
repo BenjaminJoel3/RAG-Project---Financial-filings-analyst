@@ -25,12 +25,14 @@ import time
 from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 from filings_rag.config import Settings
 from filings_rag.corpus import read_jsonl
 from filings_rag.db import connect
 from filings_rag.embeddings import make_embedder
-from filings_rag.evaluation.evidence import first_evidence_rank
+from filings_rag.evaluation.evidence import first_evidence_rank, gold_inputs
+from filings_rag.evaluation.failures import breakdown, classify
 from filings_rag.evaluation.scoring import (
     GoldSource,
     first_relevant_rank,
@@ -42,7 +44,9 @@ from filings_rag.evaluation.scoring import (
 from filings_rag.query import filters_for
 from filings_rag.retrieval import MODES, Retriever
 
-NUMERIC = ("figure_lookup", "yoy_change")
+NUMERIC = ("figure_lookup", "yoy_change", "ratio", "comparison")
+DEFAULT_GOLDEN = (Path("evals/golden/dev.jsonl"), Path("evals/golden/dev_extra.jsonl"))
+MAIN_SET = "dev"  # the original 68 items: "overall" is always scored on these
 
 
 def git_commit() -> str:
@@ -66,9 +70,7 @@ def percentile(values: list[float], q: float) -> float | None:
 
 
 def summarise(results: list[dict], k: int) -> dict:
-    by_category: dict[str, list[dict]] = defaultdict(list)
-    for r in results:
-        by_category[r["category"]].append(r)
+    """Scores for the main set (overall and by category), then for each other set."""
 
     def block(rows: list[dict]) -> dict:
         retrieval_rows = [r for r in rows if r["gold_sources"]]
@@ -95,16 +97,39 @@ def summarise(results: list[dict], k: int) -> dict:
             out["judge_correct"] = mean(
                 [float(r["judge"]["correct"]) for r in answered if r.get("judge")]
             )
+            agent_rows = [r for r in answered if "tool_calls" in r]
+            if agent_rows:
+                calls = [len(r["tool_calls"]) for r in agent_rows]
+                out["mean_tool_calls"] = mean([float(c) for c in calls])
+                out["max_tool_calls"] = max(calls)
+                numeric = [r for r in agent_rows if r["category"] in NUMERIC and not r["refused"]]
+                out["facts_sourced"] = mean([float(bool(r["cited_facts"])) for r in numeric])
             out["latency_p50_s"] = percentile([r["latency_s"] for r in answered], 0.5)
             out["latency_p95_s"] = percentile([r["latency_s"] for r in answered], 0.95)
             out["mean_cost_usd"] = mean([r["cost_usd"] for r in answered])
             out["total_cost_usd"] = round(sum(r["cost_usd"] for r in answered), 4)
         return {key: value for key, value in out.items() if value is not None}
 
-    return {
-        "overall": block(results),
-        "by_category": {c: block(rows) for c, rows in sorted(by_category.items())},
+    def by_category(rows: list[dict]) -> dict:
+        groups: dict[str, list[dict]] = defaultdict(list)
+        for r in rows:
+            groups[r["category"]].append(r)
+        return {c: block(g) for c, g in sorted(groups.items())}
+
+    sets: dict[str, list[dict]] = defaultdict(list)
+    for r in results:
+        sets[r["set"]].append(r)
+    main = sets.pop(MAIN_SET, None) or results
+    summary = {"overall": block(main), "by_category": by_category(main)}
+    if any("answer" in r for r in results):
+        summary["failures"] = breakdown(main)
+    summary["sets"] = {
+        name: {"overall": block(rows), "by_category": by_category(rows)}
+        | ({"failures": breakdown(rows)} if any("answer" in r for r in rows) else {})
+        for name, rows in sorted(sets.items())
+        if rows is not main
     }
+    return summary
 
 
 def markdown(report: dict, baseline: dict | None) -> str:
@@ -114,7 +139,7 @@ def markdown(report: dict, baseline: dict | None) -> str:
         f"# Eval report: {report['config']['mode']} mode",
         "",
         f"Run {report['run_at']} at commit `{report['config']['commit']}` on "
-        f"{report['config']['golden']} ({summary['overall']['items']} items). "
+        f"{report['config']['golden'][0]} ({summary['overall']['items']} items). "
         f"Retriever: {report['config']['retriever']} ({report['config']['embedder']}), "
         f"k = {report['config']['k']}.",
         "",
@@ -139,14 +164,48 @@ def markdown(report: dict, baseline: dict | None) -> str:
         lines.append(f"| {name} | " + " | ".join(cells) + " |")
     if baseline:
         lines += ["", f"Changes in brackets are against {report['config']['compare']}."]
+    if "failures" in summary:
+        lines += ["", "Wrong answers by cause:", "", _failure_table(summary["failures"])]
+    for name, block in summary.get("sets", {}).items():
+        set_metrics = list(block["overall"])
+        lines += [
+            "",
+            f"## Items added later: {name} ({block['overall']['items']} items)",
+            "",
+            "| Slice | " + " | ".join(set_metrics) + " |",
+            "| --- |" + " --- |" * len(set_metrics),
+        ]
+        for slice_name, values in [("overall", block["overall"]), *block["by_category"].items()]:
+            cells = ["" if values.get(m) is None else f"{values[m]}" for m in set_metrics]
+            lines.append(f"| {slice_name} | " + " | ".join(cells) + " |")
+        if "failures" in block:
+            lines += ["", "Wrong answers by cause:", "", _failure_table(block["failures"])]
     return "\n".join(lines) + "\n"
+
+
+def _failure_table(counts: dict[str, int]) -> str:
+    rows = ["| Cause | Items |", "| --- | --- |"]
+    rows += [f"| {cause} | {count} |" for cause, count in counts.items()]
+    return "\n".join(rows)
 
 
 def main() -> None:
     settings = Settings()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("retrieval", "full"), default="retrieval")
-    parser.add_argument("--golden", type=Path, default=Path("evals/golden/dev.jsonl"))
+    parser.add_argument(
+        "--golden",
+        type=Path,
+        nargs="+",
+        default=[p for p in DEFAULT_GOLDEN if p.exists()],
+        help="golden files; scores for dev.jsonl are reported as 'overall', others separately",
+    )
+    parser.add_argument(
+        "--pipeline",
+        choices=("agent", "rag"),
+        default="agent",
+        help="full mode: agent uses tools (stage 4); rag answers from one retrieval (stage 3)",
+    )
     parser.add_argument("--retriever", choices=MODES, default=settings.retrieval_mode)
     parser.add_argument(
         "--filters",
@@ -174,8 +233,12 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    items = list(read_jsonl(args.golden))[: args.limit]
-    evidence_path = args.golden.with_name("evidence.jsonl")
+    items = [
+        {**item, "set": path.name.split(".")[0]}
+        for path in args.golden
+        for item in read_jsonl(path)
+    ][: args.limit]
+    evidence_path = args.golden[0].with_name("evidence.jsonl")
     evidence = (
         {row["id"]: row["evidence_chunks"] for row in read_jsonl(evidence_path)}
         if evidence_path.exists()
@@ -194,7 +257,20 @@ def main() -> None:
         from filings_rag.evaluation.judge import Judge
 
         client = make_anthropic_client(settings)
-        answerer = Answerer(client, model=settings.answer_model, effort=settings.answer_effort)
+        if args.pipeline == "agent":
+            from filings_rag.agent import Agent
+
+            agent = Agent(
+                client,
+                conn,
+                retriever,
+                model=settings.answer_model,
+                effort=settings.answer_effort,
+                k=args.k,
+            )
+            answerer = SimpleNamespace(answer=lambda question, _chunks: agent.answer(question))
+        else:
+            answerer = Answerer(client, model=settings.answer_model, effort=settings.answer_effort)
         if args.judge:
             judge = Judge(client, model=settings.judge_model)
 
@@ -229,6 +305,11 @@ def main() -> None:
                 output_tokens=answer.output_tokens,
                 stop_reason=answer.stop_reason,
             )
+            if "tool_calls" in answer.extra:
+                result.update(
+                    tool_calls=answer.extra["tool_calls"],
+                    cited_facts=answer.extra["cited_facts"],
+                )
             if item["category"] in NUMERIC:
                 result["numeric_correct"] = numeric_match(
                     answer.text,
@@ -238,7 +319,7 @@ def main() -> None:
                 )
             if item.get("key_points"):
                 result["key_point_recall"] = key_point_recall(answer.text, item["key_points"])
-                if judge is not None:
+                if judge is not None and item["category"] == "narrative":
                     verdict = judge.grade(
                         item["question"], item["gold_answer"], item["key_points"], answer.text
                     )
@@ -253,6 +334,12 @@ def main() -> None:
                 **{f"evidence_recall@{args.k}": recall_at_k(evidence_rank, args.k)},
                 evidence_rr=reciprocal_rank(evidence_rank),
             )
+        if answerer is not None:
+            inputs, inputs_unit = gold_inputs(item)
+            # What the model actually saw: the agent's own searches, or the RAG chunks.
+            seen_texts = [f"{c.context}\n{c.text}" for c in answer.retrieved]
+            fact_values = [f["value"] for f in answer.extra.get("facts", {}).values()]
+            result["failure_cause"] = classify(result, inputs, inputs_unit, seen_texts, fact_values)
         results.append(result)
         print(f"[{n}/{len(items)}] {item['id']}: rank={rank}", flush=True)
 
@@ -261,7 +348,8 @@ def main() -> None:
         "run_at": run_at,
         "config": {
             "mode": args.mode,
-            "golden": str(args.golden),
+            "golden": [str(p) for p in args.golden],
+            "pipeline": args.pipeline if answerer else None,
             "retriever": args.retriever,
             "embedder": args.embedder if args.retriever != "fulltext" else "none",
             "filters": args.filters,

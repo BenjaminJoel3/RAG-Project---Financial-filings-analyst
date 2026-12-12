@@ -85,6 +85,29 @@ def annual_values(facts: list[dict], accession: str, concepts: list[str], unit: 
     return []
 
 
+def write_keeping_reviews(path: Path, items: list[dict]) -> None:
+    """Write items, keeping "reviewed": true for any item whose content has not changed.
+
+    A person's review must survive a rebuild; an item whose question or gold answer changed
+    needs reviewing again.
+    """
+    previous = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            if line.strip():
+                item = json.loads(line)
+                previous[item["id"]] = item
+
+    def content(item: dict) -> dict:
+        return {k: v for k, v in item.items() if k != "reviewed"}
+
+    for item in items:
+        old = previous.get(item["id"])
+        if old and old.get("reviewed") and content(old) == content(item):
+            item["reviewed"] = True
+    path.write_text("".join(json.dumps(item) + "\n" for item in items))
+
+
 def main() -> None:
     facts_by_ticker = {
         p.name.split(".")[0]: load_jsonl_gz(p) for p in (CORPUS / "facts").glob("*.jsonl.gz")
@@ -148,7 +171,7 @@ def main() -> None:
         items += [json.loads(line) for line in manual.read_text().splitlines() if line.strip()]
 
     out = GOLDEN / "dev.jsonl"
-    out.write_text("".join(json.dumps(item) + "\n" for item in items))
+    write_keeping_reviews(out, items)
     by_category: dict[str, int] = defaultdict(int)
     for item in items:
         by_category[item["category"]] += 1

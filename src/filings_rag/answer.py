@@ -67,10 +67,13 @@ class Answer:
     def render(self) -> str:
         """Answer text with numbered sources and the disclaimer, for display."""
         lines = [self.text.strip(), ""]
-        by_id = {c.chunk_id: c for c in self.retrieved}
-        for n, chunk_id in enumerate(dict.fromkeys(self.cited_chunk_ids), start=1):
-            chunk = by_id[chunk_id]
-            lines.append(f"[{n}] {chunk.label}: {chunk.source_url}")
+        sources = {c.chunk_id: (c.label, c.source_url) for c in self.retrieved}
+        # Facts cited by the tool-using agent (agent.py) are keyed by their citation source.
+        for key, fact in self.extra.get("facts", {}).items():
+            sources[key] = (fact["label"], fact["url"])
+        for n, source_id in enumerate(dict.fromkeys(self.cited_chunk_ids), start=1):
+            label, url = sources[source_id]
+            lines.append(f"[{n}] {label}: {url}")
         lines += ["", DISCLAIMER]
         return "\n".join(lines)
 

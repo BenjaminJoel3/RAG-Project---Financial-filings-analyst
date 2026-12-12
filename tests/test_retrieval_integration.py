@@ -1,33 +1,12 @@
 """Index and search against a real Postgres with pgvector. Skipped without DATABASE_URL."""
 
-import os
-import uuid
-
-import psycopg
 import pytest
 
-from filings_rag.db import connect, init_schema, replace_facts, upsert_chunks
+from filings_rag.db import init_schema, replace_facts, upsert_chunks
 from filings_rag.embeddings import HashingEmbedder
 from filings_rag.retrieval import Filters, Retriever
 
 pytestmark = pytest.mark.integration
-
-DATABASE_URL = os.environ.get("DATABASE_URL")
-
-
-@pytest.fixture()
-def conn():
-    if not DATABASE_URL:
-        pytest.skip("DATABASE_URL not set")
-    admin = psycopg.connect(DATABASE_URL, autocommit=True)
-    name = f"test_{uuid.uuid4().hex[:8]}"
-    admin.execute(f"CREATE DATABASE {name}")
-    url = psycopg.conninfo.make_conninfo(DATABASE_URL, dbname=name)
-    connection = connect(url)
-    yield connection
-    connection.close()
-    admin.execute(f"DROP DATABASE {name} WITH (FORCE)")
-    admin.close()
 
 
 def row(chunk_id, ticker, year, item, text):

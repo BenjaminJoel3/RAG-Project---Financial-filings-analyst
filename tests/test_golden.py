@@ -7,11 +7,16 @@ from filings_rag.corpus import corpus_files, read_jsonl
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = ROOT / "evals" / "golden" / "dev.jsonl"
-CATEGORIES = {"figure_lookup", "yoy_change", "narrative", "refusal"}
+EXTRA = GOLDEN.with_name("dev_extra.jsonl")
+CATEGORIES = {"figure_lookup", "yoy_change", "narrative", "refusal", "ratio", "comparison"}
+NUMERIC = ("figure_lookup", "yoy_change", "ratio", "comparison")
 
 
-def items():
-    return [json.loads(line) for line in GOLDEN.read_text().splitlines() if line.strip()]
+def items(*paths):
+    paths = paths or (GOLDEN, EXTRA)
+    return [
+        json.loads(line) for path in paths for line in path.read_text().splitlines() if line.strip()
+    ]
 
 
 def corpus_filings():
@@ -32,7 +37,7 @@ def test_every_item_has_the_fields_its_category_needs():
     for r in items():
         assert r["question"] and r["gold_answer"]
         assert isinstance(r["expect_refusal"], bool)
-        if r["category"] in ("figure_lookup", "yoy_change"):
+        if r["category"] in NUMERIC:
             assert isinstance(r["gold_value"], float | int), r["id"]
             assert r["gold_unit"], r["id"]
         if r["category"] == "narrative":
@@ -50,10 +55,27 @@ def test_gold_sources_point_at_filings_in_the_corpus():
             assert (source["ticker"], source["fiscal_year"]) in filings, r["id"]
 
 
-def test_every_numeric_item_has_evidence_chunks_in_the_corpus():
+def test_every_single_filing_numeric_item_has_evidence_chunks_in_the_corpus():
     evidence = {
         r["id"]: r["evidence_chunks"] for r in read_jsonl(GOLDEN.with_name("evidence.jsonl"))
     }
-    numeric = {r["id"] for r in items() if r["category"] in ("figure_lookup", "yoy_change")}
+    numeric = {r["id"] for r in items() if r["category"] in NUMERIC and len(r["gold_sources"]) == 1}
     assert set(evidence) == numeric
     assert all(evidence[i] for i in numeric)
+
+
+def test_the_original_68_items_are_unchanged_in_size_and_mix():
+    # Stage-to-stage comparisons depend on the original set staying as it is.
+    rows = items(GOLDEN)
+    assert len(rows) == 68
+    assert sum(r["category"] == "yoy_change" for r in rows) == 10
+
+
+def test_stage_4_items_list_their_inputs():
+    rows = items(EXTRA)
+    assert {r["category"] for r in rows} == {"yoy_change", "ratio", "comparison"}
+    assert len({r["id"] for r in rows} & {r["id"] for r in items(GOLDEN)}) == 0
+    for r in rows:
+        assert len(r["inputs"]) == 2 and r["inputs_unit"], r["id"]
+        if r["category"] == "comparison":
+            assert len(r["gold_sources"]) == 2 and r["key_points"], r["id"]
