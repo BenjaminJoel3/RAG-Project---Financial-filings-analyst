@@ -62,8 +62,8 @@ def main() -> None:
                 report[key] = {"status": "failed", "reason": str(exc)}
                 continue
             if not sections:
-                log.warning("%s: no Item headings found; skipped", key)
-                report[key] = {"status": "failed", "reason": "no Item headings"}
+                log.warning("%s: no Item headings or cross-reference index found; skipped", key)
+                report[key] = {"status": "failed", "reason": "no Item headings or index"}
                 continue
             mdna = next((s for s in sections if s.item == "7"), None)
             status = {"status": "ok"}

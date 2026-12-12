@@ -12,7 +12,7 @@ import warnings
 from collections import Counter
 from dataclasses import dataclass
 
-from bs4 import BeautifulSoup, Tag, XMLParsedAsHTMLWarning
+from bs4 import BeautifulSoup, NavigableString, Tag, XMLParsedAsHTMLWarning
 
 # Inline XBRL filings are XHTML; the lenient HTML parser handles them fine.
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
@@ -46,6 +46,8 @@ ITEM_ORDER = list(ITEM_TITLES)
 
 TABLE_START = "<<TABLE>>"
 TABLE_END = "<</TABLE>>"
+PAGE_BREAK = "<<PAGE>>"
+_PAGE_BREAK_STYLE = re.compile(r"page-break-(after|before)\s*:\s*always", re.I)
 
 # "Item 1A." / "ITEM 7A:" / "Item 9 -" at the start of a line, or in the first cell of a
 # table row (some filers lay headings out as tables). Longer labels come first so "1A" and
@@ -59,7 +61,13 @@ _ITEM_HEADING = re.compile(
 # Quote marks and punctuation that show an "Item 7" line is a cross-reference in running
 # text ('see "Item 7. Management's Discussion..."'), not a heading.
 _REFERENCE_BEFORE = ('"', "\u201c", "(")
-_REFERENCE_AFTER = ('"', "\u201d", ",", ".", ")", ";")
+_REFERENCE_AFTER = ('"', "\u201d", ",", ".", ")", ";", ":")
+# "... discussed under Item 1A. Risk Factors of this Annual Report on Form 10-K"
+# "... see Item 1 on page 2\nof this Form 10-K": the sentence goes on after a line break.
+_REFERENCE_IN_LINE = re.compile(
+    r"\b(?:(?:of|in) this (?:annual )?(?:report|form)|on pages?\s+\d)", re.I
+)
+_REFERENCE_CONTINUES = re.compile(r"(?:of|in) this (?:annual )?(?:report|form)\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -94,9 +102,19 @@ def table_to_markdown(table: Tag) -> str | None:
     return "\n".join(lines)
 
 
-def html_to_text(html: str) -> str:
-    """Visible text of a filing, one block per line, tables as fenced Markdown."""
+def html_to_text(html: str, mark_pages: bool = False) -> str:
+    """Visible text of a filing, one block per line, tables as fenced Markdown.
+
+    With mark_pages, a PAGE_BREAK line stands where the filing breaks pages when printed.
+    """
     soup = BeautifulSoup(html, "lxml")
+    if mark_pages:
+        for tag in soup.find_all(style=_PAGE_BREAK_STYLE):
+            marker = NavigableString(f"\n{PAGE_BREAK}\n")
+            if "after" in _PAGE_BREAK_STYLE.search(tag["style"]).group(1).lower():
+                tag.insert_after(marker)
+            else:
+                tag.insert_before(marker)
     for tag in soup(["script", "style", "head"]):
         tag.decompose()
     # Inline XBRL documents carry a hidden header block of machine-readable data.
@@ -148,6 +166,8 @@ def _heading_matches(text: str) -> list[re.Match[str]]:
         before = text[: m.start()].rstrip()
         after = text[m.start() + len(line) :].lstrip()
         if before.endswith(_REFERENCE_BEFORE) or after.startswith(_REFERENCE_AFTER):
+            continue
+        if _REFERENCE_IN_LINE.search(line) or _REFERENCE_CONTINUES.match(after):
             continue
         kept.append(m)
     return kept
@@ -231,5 +251,158 @@ def remap_cross_reference(sections: list[Section]) -> list[Section]:
     return [Section(item=s.item, title=s.title, text=moved.get(s.item, s.text)) for s in sections]
 
 
+# Filings with no "Item N." headings (Citigroup, Morgan Stanley) print a Form 10-K
+# cross-reference index instead: each Item with the printed pages that answer it.
+_INDEX_ITEM = re.compile(r"^(1a|1b|1c|7a|9a|9b|9c|1[0-6]|[1-9])\.?$", re.I)
+_PAGE_RANGE = r"\d{1,3}(?:\s*[–—-]\s*\d{1,3})?"
+_PAGE_SPEC = re.compile(rf"^{_PAGE_RANGE}(?:\s*,\s*{_PAGE_RANGE})*\s*,?\s*\**$")
+_ROMAN_PART = {"I", "II", "III", "IV"}
+INDEX_MAX_PAGE = 5  # the index sits right after the cover page
+# Printed page numbers: "27", "5 December 2024 Form 10-K", "December 2024 Form 10-K 102".
+_PAGE_NUMBER = (
+    re.compile(r"^(?:page\s+)?(\d{1,3})$", re.I),
+    re.compile(r"^(\d{1,3})\s.*\bform 10-k$", re.I),
+    re.compile(r"\bform 10-k\s+(\d{1,3})$", re.I),
+)
+# Where index ranges overlap (a bank's "Business" lists pages inside MD&A), a page goes to
+# the first Item here that claims it. Item 1 comes last because it is the catch-all.
+_CLAIM_ORDER = ["7", "8", "1A", "7A", "1C", "9A", "5", "3", "2"]
+_CLAIM_ORDER += [i for i in ITEM_ORDER if i not in _CLAIM_ORDER and i != "1"] + ["1"]
+
+
+def _page_number(page: str) -> tuple[int | None, str]:
+    """The printed page number in the page footer, and the page without that line."""
+    lines = page.strip().split("\n")
+    for back in range(1, min(3, len(lines)) + 1):
+        line = lines[-back].strip()
+        for pattern in _PAGE_NUMBER:
+            m = pattern.search(line)
+            if m:
+                return int(m.group(1)), "\n".join(lines[:-back] + lines[len(lines) - back + 1 :])
+    return None, page.strip()
+
+
+def _parse_page_spec(spec: str) -> list[tuple[int, int | None]]:
+    """'7–32, 70–129' -> [(7, 32), (70, 129)]; a bare '25' -> [(25, None)]."""
+    out: list[tuple[int, int | None]] = []
+    for part in re.findall(_PAGE_RANGE, spec):
+        numbers = [int(n) for n in re.findall(r"\d+", part)]
+        out.append((numbers[0], numbers[1] if len(numbers) > 1 else None))
+    return out
+
+
+def _index_entries(pages: list[str]) -> dict[str, list[tuple[int, int | None]]]:
+    """Item -> printed page spans, from cross-reference index tables near the front."""
+    front = "\n".join(pages[:INDEX_MAX_PAGE])
+    entries: dict[str, list[tuple[int, int | None]]] = {}
+    for table in re.findall(rf"{TABLE_START}\n(.*?)\n{TABLE_END}", front, re.S):
+        found: dict[str, list[tuple[int, int | None]]] = {}
+        last, wrapped = None, False
+        for row in table.split("\n"):
+            cells = [c.strip() for c in row.strip().strip("|").split("|")]
+            cells = [c for c in cells if c and c != "---" and c.upper() not in _ROMAN_PART]
+            if not cells:
+                continue
+            at = next((i for i, c in enumerate(cells) if _INDEX_ITEM.match(c)), None)
+            if last and wrapped and all(_PAGE_SPEC.match(c) for c in cells):
+                # A long page list ("4–32, 130–135,") wrapped onto the next row.
+                specs = cells
+            elif at is not None:
+                specs = [c for c in cells[at + 1 :] if _PAGE_SPEC.match(c)]
+                last = _INDEX_ITEM.match(cells[at]).group(1).upper() if specs else None
+                if last:
+                    found.setdefault(last, [])
+            else:
+                last, specs = None, []
+            if last:
+                for spec in specs:
+                    found[last] += _parse_page_spec(spec)
+            wrapped = bool(specs) and specs[-1].rstrip(" *").endswith(",")
+        # The index starts with a table of at least three Items; it may go on in the
+        # next tables.
+        if len(found) >= 3 or (entries and len(found) >= 2):
+            for item, spans in found.items():
+                entries.setdefault(item, []).extend(spans)
+    return entries
+
+
+def split_by_page_index(text: str) -> list[Section]:
+    """Split a filing without Item headings using its cross-reference index.
+
+    text must come from html_to_text(..., mark_pages=True). Each Item gets the pages its
+    index row names. When the index gives only each Item's first page, an Item runs to the
+    page before the next Item starts. Returns [] when no index or page numbers are found.
+    """
+    pages = text.split(PAGE_BREAK)
+    entries = _index_entries(pages)
+    if len(entries) < 2:
+        return []
+
+    # Printed page number of every physical page. Pages without a readable footer take
+    # their number from the nearest numbered page before them. Numbering that falls back
+    # (exhibits that start again at 1) ends the mapping.
+    numbered = [_page_number(p) for p in pages]
+    printed: list[int | None] = []
+    previous = None
+    for number, _ in numbered:
+        if number is None and previous is not None:
+            number = previous + 1
+        if number is not None and previous is not None and number < previous:
+            break
+        printed.append(number)
+        previous = number if number is not None else previous
+    if not any(printed):
+        return []
+    bodies = [body for _, body in numbered[: len(printed)]]
+    last_page = max(n for n in printed if n is not None)
+
+    has_ranges = any(end is not None for spans in entries.values() for _, end in spans)
+    starts = sorted({start for spans in entries.values() for start, _ in spans})
+    spans_by_item: dict[str, list[tuple[int, int]]] = {}
+    for item, spans in entries.items():
+        resolved = []
+        for start, end in spans:
+            if end is None:
+                if has_ranges:
+                    end = start
+                else:
+                    later = [s for s in starts if s > start]
+                    end = later[0] - 1 if later else last_page
+            resolved.append((start, end))
+        spans_by_item[item] = resolved
+
+    claimed: dict[int, str] = {}
+    for item in _CLAIM_ORDER:
+        for start, end in spans_by_item.get(item, []):
+            for i, number in enumerate(printed):
+                if number is not None and start <= number <= end and i not in claimed:
+                    claimed[i] = item
+    # Pages no index row names (Citigroup's "Capital Resources", or statements that start a
+    # page or two before the range printed for Item 8) go with the Item before them, or with
+    # Item 8 when they lead straight into it. Pages before the first and after the last
+    # named page (cover, index, signatures) are left out.
+    if claimed:
+        first, last = min(claimed), max(claimed)
+        previous_item = claimed[first]
+        for i in range(first, last + 1):
+            if i in claimed:
+                previous_item = claimed[i]
+                continue
+            following = claimed[min(j for j in claimed if j > i)]
+            claimed[i] = "8" if following == "8" else previous_item
+    texts: dict[str, list[str]] = {}
+    for i in sorted(claimed):
+        if bodies[i].strip():
+            texts.setdefault(claimed[i], []).append(bodies[i].strip())
+    return [
+        Section(item=item, title=ITEM_TITLES[item], text="\n\n".join(texts[item]))
+        for item in ITEM_ORDER
+        if item in texts
+    ]
+
+
 def parse_10k(html: str) -> list[Section]:
-    return remap_cross_reference(split_items(html_to_text(html)))
+    sections = split_items(html_to_text(html))
+    if not sections:
+        sections = split_by_page_index(html_to_text(html, mark_pages=True))
+    return remap_cross_reference(sections)

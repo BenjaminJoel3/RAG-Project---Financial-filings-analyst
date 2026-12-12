@@ -132,3 +132,101 @@ def test_incorporated_by_reference_pointer_and_long_mdna_heading_are_remapped():
     out = {s.item: s.text for s in remap_cross_reference(sections)}
     assert "Net revenue was $177.6 billion." in out["7"]
     assert "| Total net revenue | 177,556 |" in out["8"]
+
+
+# Bank of America: a sentence that names an Item and goes on "of this Annual Report".
+# Target: "... described in" / "Item 1 on page 2" / "of this Form 10-K" across three lines.
+IN_SENTENCE_HTML = """
+<p>Item 1. Business</p><p>We sell goods.</p>
+<p>Item 1A. Risk Factors</p><p>Risks are many.</p>
+<p>Item 7. Management's Discussion and Analysis</p>
+<p>Executive overview. In support of the strategy described in</p>
+<p>Item 1 on page 2</p><p>of this Form 10-K, we invested.</p>
+<p>For more, see Item 1A. Risk Factors of this Annual Report on Form 10-K:</p>
+<p>Liquidity remained strong.</p>
+<p>Item 8. Financial Statements and Supplementary Data</p><p>Balance sheet.</p>
+"""
+
+
+def test_items_named_inside_a_sentence_do_not_split_sections():
+    sections = {s.item: s.text for s in parse_10k(IN_SENTENCE_HTML)}
+    assert sections["1"] == "Business\nWe sell goods."
+    assert sections["1A"] == "Risk Factors\nRisks are many."
+    assert "we invested" in sections["7"]
+    assert "Liquidity remained strong." in sections["7"]
+
+
+def page(body: str, number: int | None) -> str:
+    footer = f"<p>{number}</p>" if number is not None else ""
+    return f'<div>{body}{footer}</div><div style="page-break-after: always"></div>'
+
+
+# Citigroup-style filing: no Item headings, a cross-reference index with page ranges (one
+# wrapped onto the next row), pages that no row names, and a cover page without a number.
+INDEX_HTML = (
+    page("<p>FORM 10-K cover</p>", None)
+    + page(
+        "<p>FORM 10-K CROSS-REFERENCE INDEX</p><table>"
+        "<tr><td>Item Number</td><td></td><td>Page</td></tr>"
+        "<tr><td>1.</td><td>Business</td><td>3, 7,</td></tr>"
+        "<tr><td>9</td><td></td><td></td></tr>"
+        "<tr><td>1A.</td><td>Risk Factors</td><td>5</td></tr>"
+        "<tr><td>7.</td><td>Management's Discussion and Analysis</td><td>3–4</td></tr>"
+        "<tr><td>8.</td><td>Financial Statements and Supplementary Data</td><td>8</td></tr>"
+        "</table>",
+        2,
+    )
+    + page("<p>OVERVIEW and MD&amp;A start</p>", 3)
+    + page("<p>MD&amp;A results</p>", 4)
+    + page("<p>RISK FACTORS</p>", 5)
+    + page("<p>CAPITAL RESOURCES</p>", 6)
+    + page("<p>Business segments</p>", 7)
+    + page("<p>CONSOLIDATED BALANCE SHEET</p>", 8)
+    + page("<p>Supervision and regulation</p>", 9)
+    + page("<p>SIGNATURES</p>", 10)
+)
+
+
+def test_a_filing_without_item_headings_is_split_by_its_cross_reference_index():
+    sections = {s.item: s.text for s in parse_10k(INDEX_HTML)}
+    assert sections["7"] == "OVERVIEW and MD&A start\n\nMD&A results"  # 3 also listed for 1
+    assert sections["1A"] == "RISK FACTORS\n\nCAPITAL RESOURCES"  # 6 named by no row
+    assert sections["1"] == "Business segments\n\nSupervision and regulation"  # wrapped row
+    assert sections["8"] == "CONSOLIDATED BALANCE SHEET"
+    assert "SIGNATURES" not in "".join(sections.values())
+    assert "cover" not in "".join(sections.values())
+
+
+# Morgan Stanley-style: the index gives only each Item's first page, with the Part in its
+# own column, and sub-headings with one page number that must not be read as Items.
+START_PAGE_HTML = (
+    page(
+        "<table><tr><td>Contents</td><td>Part</td><td>Item</td><td>Page</td></tr>"
+        "<tr><td>Business</td><td>I</td><td>1</td><td>2</td></tr>"
+        "<tr><td>Overview</td><td>2</td><td></td><td></td></tr>"
+        "<tr><td>Risk Factors</td><td>1A</td><td>3</td><td></td></tr>"
+        "<tr><td>Management's Discussion</td><td>II</td><td>7</td><td>4</td></tr>"
+        "<tr><td>Financial Statements</td><td>8</td><td>6</td><td></td></tr>"
+        "</table>",
+        1,
+    )
+    + page("<p>Business</p>", 2)
+    + page("<p>Risk Factors</p>", 3)
+    + page("<p>MD&amp;A</p>", 4)
+    + "<div><p>MD&amp;A continued, footer lost</p></div>"
+    + '<div style="page-break-before: always"></div>'
+    + page("<p>Statements</p><p>6 December 2024 Form 10-K</p>", None)
+    + page("<p>Notes</p><p>December 2024 Form 10-K 7</p>", None)
+)
+
+
+def test_an_index_of_start_pages_runs_each_item_to_the_next():
+    sections = {s.item: s.text for s in parse_10k(START_PAGE_HTML)}
+    assert set(sections) == {"1", "1A", "7", "8"}
+    assert sections["7"] == "MD&A\n\nMD&A continued, footer lost"
+    assert sections["8"] == "Statements\n\nNotes"
+
+
+def test_an_index_with_no_page_numbers_gives_no_sections():
+    html = page("<table><tr><td>1.</td><td>Business</td><td>None</td></tr></table>", None)
+    assert parse_10k(html) == []
