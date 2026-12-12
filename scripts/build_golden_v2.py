@@ -53,6 +53,12 @@ def name(ticker: str) -> str:
     return COMPANY_ALIASES[ticker][0]
 
 
+def owner(ticker: str) -> str:
+    """Possessive company name: "Apple's", but "Lowe's", not "Lowe's's"."""
+    company = name(ticker)
+    return company if company.endswith("'s") else f"{company}'s"
+
+
 def filings() -> dict[tuple[str, int], str]:
     out = {}
     for path in corpus_files(CORPUS / "chunks"):
@@ -132,7 +138,7 @@ def main() -> None:
             when = "at the end of" if METRICS[metric].instant else "for"
             candidate(
                 "figure_lookup",
-                question=f"What was {name(ticker)}'s {WORDING[metric]} {when} fiscal year {year}?",
+                question=f"What was {owner(ticker)} {WORDING[metric]} {when} fiscal year {year}?",
                 gold_value=v[0]["value"],
                 gold_unit=unit,
                 gold_answer=f"{money(v[0]['value'], unit)} (XBRL {v[0]['concept']}, period "
@@ -143,7 +149,7 @@ def main() -> None:
                 change = (v[0]["value"] - v[1]["value"]) / abs(v[1]["value"]) * 100
                 candidate(
                     "yoy_change",
-                    question=f"By what percentage did {name(ticker)}'s {WORDING[metric]} change "
+                    question=f"By what percentage did {owner(ticker)} {WORDING[metric]} change "
                     f"from fiscal year {year - 1} to fiscal year {year}?",
                     gold_value=round(change, 2),
                     gold_unit="percent",
@@ -163,7 +169,7 @@ def main() -> None:
                 margin = v[0]["value"] / revenue[0]["value"] * 100
                 candidate(
                     "ratio",
-                    question=f"What was {name(ticker)}'s {label} for fiscal year {year}?",
+                    question=f"What was {owner(ticker)} {label} for fiscal year {year}?",
                     gold_value=round(margin, 2),
                     gold_unit="percent",
                     gold_answer=f"{margin:.2f}% ({WORDING[metric]} {v[0]['value']:,.0f} / total "
@@ -176,7 +182,7 @@ def main() -> None:
         if revenue and not revenue[0]["period_end"].endswith("-12-31"):
             candidate(
                 "ambiguous",
-                question=f"What was {name(ticker)}'s total revenue in {year}?",
+                question=f"What was {owner(ticker)} total revenue in {year}?",
                 gold_value=revenue[0]["value"],
                 gold_unit="USD",
                 gold_answer=f"Read as fiscal year {year}, which ended {revenue[0]['period_end']}: "
