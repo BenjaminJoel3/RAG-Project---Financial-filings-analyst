@@ -33,6 +33,7 @@ from filings_rag.db import connect
 from filings_rag.embeddings import make_embedder
 from filings_rag.evaluation.evidence import first_evidence_rank, gold_inputs
 from filings_rag.evaluation.failures import breakdown, classify
+from filings_rag.evaluation.golden import load_items
 from filings_rag.evaluation.scoring import (
     GoldSource,
     first_relevant_rank,
@@ -40,11 +41,13 @@ from filings_rag.evaluation.scoring import (
     numeric_match,
     recall_at_k,
     reciprocal_rank,
+    states_fiscal_assumption,
 )
+from filings_rag.evaluation.stats import bootstrap_ci, regression_threshold, spread
 from filings_rag.query import filters_for
 from filings_rag.retrieval import MODES, Retriever
 
-NUMERIC = ("figure_lookup", "yoy_change", "ratio", "comparison")
+NUMERIC = ("figure_lookup", "yoy_change", "ratio", "comparison", "ambiguous")
 DEFAULT_GOLDEN = (Path("evals/golden/dev.jsonl"), Path("evals/golden/dev_extra.jsonl"))
 MAIN_SET = "dev"  # the original 68 items: "overall" is always scored on these
 
@@ -97,6 +100,9 @@ def summarise(results: list[dict], k: int) -> dict:
             out["judge_correct"] = mean(
                 [float(r["judge"]["correct"]) for r in answered if r.get("judge")]
             )
+            out["assumption_stated"] = mean(
+                [float(r["assumption_stated"]) for r in answered if "assumption_stated" in r]
+            )
             agent_rows = [r for r in answered if "tool_calls" in r]
             if agent_rows:
                 calls = [len(r["tool_calls"]) for r in agent_rows]
@@ -120,7 +126,7 @@ def summarise(results: list[dict], k: int) -> dict:
     for r in results:
         sets[r["set"]].append(r)
     main = sets.pop(MAIN_SET, None) or results
-    summary = {"overall": block(main), "by_category": by_category(main)}
+    summary = {"overall": block(main), "by_category": by_category(main), "ci95": ci95(main, k)}
     if any("answer" in r for r in results):
         summary["failures"] = breakdown(main)
     summary["sets"] = {
@@ -130,6 +136,26 @@ def summarise(results: list[dict], k: int) -> dict:
         if rows is not main
     }
     return summary
+
+
+def ci95(rows: list[dict], k: int) -> dict[str, tuple[float, float]]:
+    """95% bootstrap intervals over items for the main rate metrics."""
+    answered = [r for r in rows if "answer" in r]
+    per_item = {
+        f"evidence_recall@{k}": [
+            r[f"evidence_recall@{k}"] for r in rows if r.get("evidence_chunks")
+        ],
+        "numeric_exact": [float(r["numeric_correct"]) for r in answered if "numeric_correct" in r],
+        "refusal_accuracy": [float(r["refusal_correct"]) for r in answered],
+        "false_refusal_rate": [float(r["refused"]) for r in answered if not r["expect_refusal"]],
+        "judge_correct": [float(r["judge"]["correct"]) for r in answered if r.get("judge")],
+    }
+    out = {}
+    for metric, values in per_item.items():
+        interval = bootstrap_ci(values)
+        if interval:
+            out[metric] = interval
+    return out
 
 
 def markdown(report: dict, baseline: dict | None) -> str:
@@ -164,6 +190,19 @@ def markdown(report: dict, baseline: dict | None) -> str:
         lines.append(f"| {name} | " + " | ".join(cells) + " |")
     if baseline:
         lines += ["", f"Changes in brackets are against {report['config']['compare']}."]
+    if summary.get("ci95"):
+        lines += ["", "95% confidence intervals (bootstrap over items):", ""]
+        lines += [f"- {m}: {low} to {high}" for m, (low, high) in summary["ci95"].items()]
+    if "repeats" in report:
+        lines += [
+            "",
+            f"Run-to-run spread over {report['repeats']['runs']} runs (mean, sd, range):",
+            "",
+        ]
+        lines += [
+            f"- {m}: {v['mean']} ± {v['sd']} ({v['min']} to {v['max']})"
+            for m, v in report["repeats"]["spread"].items()
+        ]
     if "failures" in summary:
         lines += ["", "Wrong answers by cause:", "", _failure_table(summary["failures"])]
     for name, block in summary.get("sets", {}).items():
@@ -225,6 +264,17 @@ def main() -> None:
         type=float,
         help="with --compare: exit 1 if any overall score drops by more than this (e.g. 0.02)",
     )
+    parser.add_argument(
+        "--repeat",
+        type=int,
+        default=1,
+        help="full mode: answer every item N times and report the run-to-run spread",
+    )
+    parser.add_argument(
+        "--final",
+        action="store_true",
+        help="allow the sealed test split (evals/golden/test.jsonl); for the final run only",
+    )
     parser.add_argument("--out", type=Path, default=Path("evals/reports"))
     parser.add_argument(
         "--save-as",
@@ -233,11 +283,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    items = [
-        {**item, "set": path.name.split(".")[0]}
-        for path in args.golden
-        for item in read_jsonl(path)
-    ][: args.limit]
+    items = load_items(args.golden, final=args.final)[: args.limit]
     evidence_path = args.golden[0].with_name("evidence.jsonl")
     evidence = (
         {row["id"]: row["evidence_chunks"] for row in read_jsonl(evidence_path)}
@@ -274,74 +320,81 @@ def main() -> None:
         if args.judge:
             judge = Judge(client, model=settings.judge_model)
 
-    results = []
-    for n, item in enumerate(items, start=1):
-        started = time.perf_counter()
-        filters = filters_for(item["question"]) if args.filters == "auto" else None
-        chunks = retriever.search(item["question"], k=args.k, filters=filters)
-        gold = [
-            GoldSource(g["ticker"], g["fiscal_year"], tuple(g.get("items", ())))
-            for g in item["gold_sources"]
-        ]
-        rank = first_relevant_rank([(c.ticker, c.fiscal_year, c.item) for c in chunks], gold)
-        result = {
-            **item,
-            "retrieved": [c.chunk_id for c in chunks],
-            "first_relevant_rank": rank,
-            f"recall@{args.k}": recall_at_k(rank, args.k),
-            "reciprocal_rank": reciprocal_rank(rank),
-            "retrieval_s": round(time.perf_counter() - started, 3),
-        }
-        if answerer is not None:
-            answer = answerer.answer(item["question"], chunks)
-            result.update(
-                answer=answer.text,
-                cited=answer.cited_chunk_ids,
-                refused=answer.refused,
-                refusal_correct=answer.refused == item["expect_refusal"],
-                latency_s=round(answer.latency_s, 3),
-                cost_usd=answer.cost_usd,
-                input_tokens=answer.input_tokens,
-                output_tokens=answer.output_tokens,
-                stop_reason=answer.stop_reason,
-            )
-            if "tool_calls" in answer.extra:
+    runs: list[list[dict]] = []
+    for _ in range(args.repeat if answerer is not None else 1):
+        results = []
+        for n, item in enumerate(items, start=1):
+            started = time.perf_counter()
+            filters = filters_for(item["question"]) if args.filters == "auto" else None
+            chunks = retriever.search(item["question"], k=args.k, filters=filters)
+            gold = [
+                GoldSource(g["ticker"], g["fiscal_year"], tuple(g.get("items", ())))
+                for g in item["gold_sources"]
+            ]
+            rank = first_relevant_rank([(c.ticker, c.fiscal_year, c.item) for c in chunks], gold)
+            result = {
+                **item,
+                "retrieved": [c.chunk_id for c in chunks],
+                "first_relevant_rank": rank,
+                f"recall@{args.k}": recall_at_k(rank, args.k),
+                "reciprocal_rank": reciprocal_rank(rank),
+                "retrieval_s": round(time.perf_counter() - started, 3),
+            }
+            if answerer is not None:
+                answer = answerer.answer(item["question"], chunks)
                 result.update(
-                    tool_calls=answer.extra["tool_calls"],
-                    cited_facts=answer.extra["cited_facts"],
+                    answer=answer.text,
+                    cited=answer.cited_chunk_ids,
+                    refused=answer.refused,
+                    refusal_correct=answer.refused == item["expect_refusal"],
+                    latency_s=round(answer.latency_s, 3),
+                    cost_usd=answer.cost_usd,
+                    input_tokens=answer.input_tokens,
+                    output_tokens=answer.output_tokens,
+                    stop_reason=answer.stop_reason,
                 )
-            if item["category"] in NUMERIC:
-                result["numeric_correct"] = numeric_match(
-                    answer.text,
-                    item["gold_value"],
-                    is_percent=item["gold_unit"] == "percent",
-                    per_share=item["gold_unit"] == "USD/shares",
-                )
-            if item.get("key_points"):
-                result["key_point_recall"] = key_point_recall(answer.text, item["key_points"])
-                if judge is not None and item["category"] == "narrative":
-                    verdict = judge.grade(
-                        item["question"], item["gold_answer"], item["key_points"], answer.text
+                if "tool_calls" in answer.extra:
+                    result.update(
+                        tool_calls=answer.extra["tool_calls"],
+                        cited_facts=answer.extra["cited_facts"],
                     )
-                    result["judge"] = vars(verdict)
-                    result["cost_usd"] += verdict.cost_usd
-        if evidence.get(item["id"]):
-            retrieved_ids = [c.chunk_id for c in chunks]
-            evidence_rank = first_evidence_rank(retrieved_ids, evidence[item["id"]])
-            result.update(
-                evidence_chunks=evidence[item["id"]],
-                evidence_rank=evidence_rank,
-                **{f"evidence_recall@{args.k}": recall_at_k(evidence_rank, args.k)},
-                evidence_rr=reciprocal_rank(evidence_rank),
-            )
-        if answerer is not None:
-            inputs, inputs_unit = gold_inputs(item)
-            # What the model actually saw: the agent's own searches, or the RAG chunks.
-            seen_texts = [f"{c.context}\n{c.text}" for c in answer.retrieved]
-            fact_values = [f["value"] for f in answer.extra.get("facts", {}).values()]
-            result["failure_cause"] = classify(result, inputs, inputs_unit, seen_texts, fact_values)
-        results.append(result)
-        print(f"[{n}/{len(items)}] {item['id']}: rank={rank}", flush=True)
+                if item["category"] in NUMERIC:
+                    result["numeric_correct"] = numeric_match(
+                        answer.text,
+                        item["gold_value"],
+                        is_percent=item["gold_unit"] == "percent",
+                        per_share=item["gold_unit"] == "USD/shares",
+                    )
+                if item["category"] == "ambiguous":
+                    result["assumption_stated"] = states_fiscal_assumption(answer.text)
+                if item.get("key_points"):
+                    result["key_point_recall"] = key_point_recall(answer.text, item["key_points"])
+                    if judge is not None and item["category"] == "narrative":
+                        verdict = judge.grade(
+                            item["question"], item["gold_answer"], item["key_points"], answer.text
+                        )
+                        result["judge"] = vars(verdict)
+                        result["cost_usd"] += verdict.cost_usd
+            if evidence.get(item["id"]):
+                retrieved_ids = [c.chunk_id for c in chunks]
+                evidence_rank = first_evidence_rank(retrieved_ids, evidence[item["id"]])
+                result.update(
+                    evidence_chunks=evidence[item["id"]],
+                    evidence_rank=evidence_rank,
+                    **{f"evidence_recall@{args.k}": recall_at_k(evidence_rank, args.k)},
+                    evidence_rr=reciprocal_rank(evidence_rank),
+                )
+            if answerer is not None:
+                inputs, inputs_unit = gold_inputs(item)
+                # What the model actually saw: the agent's own searches, or the RAG chunks.
+                seen_texts = [f"{c.context}\n{c.text}" for c in answer.retrieved]
+                fact_values = [f["value"] for f in answer.extra.get("facts", {}).values()]
+                result["failure_cause"] = classify(
+                    result, inputs, inputs_unit, seen_texts, fact_values
+                )
+            results.append(result)
+            print(f"[{n}/{len(items)}] {item['id']}: rank={rank}", flush=True)
+        runs.append(results)
 
     run_at = datetime.now(UTC).strftime("%Y-%m-%dT%H-%M-%SZ")
     report = {
@@ -360,9 +413,20 @@ def main() -> None:
             "commit": git_commit(),
             "compare": str(args.compare) if args.compare else None,
         },
-        "summary": summarise(results, args.k),
-        "results": results,
+        "summary": summarise(runs[0], args.k),
+        "results": runs[0],
     }
+    if len(runs) > 1:
+        per_run = [summarise(r, args.k)["overall"] for r in runs]
+        report["repeats"] = {
+            "runs": len(runs),
+            "overall": per_run,
+            "spread": {
+                metric: spread([run[metric] for run in per_run])
+                for metric in per_run[0]
+                if metric.startswith(GATED) and all(metric in run for run in per_run)
+            },
+        }
     baseline = json.loads(args.compare.read_text()) if args.compare else None
     args.out.mkdir(parents=True, exist_ok=True)
     stem = args.out / (args.save_as or f"{run_at}-{args.mode}-{args.retriever}")
@@ -373,7 +437,10 @@ def main() -> None:
 
     if baseline and args.max_regression is not None:
         regressions = regressed(
-            report["summary"]["overall"], baseline["summary"]["overall"], args.max_regression
+            report["summary"]["overall"],
+            baseline["summary"]["overall"],
+            args.max_regression,
+            baseline.get("repeats", {}).get("spread"),
         )
         if regressions:
             print("Regression against baseline: " + ", ".join(regressions))
@@ -393,13 +460,18 @@ GATED = (
 )
 
 
-def regressed(current: dict, baseline: dict, tolerance: float) -> list[str]:
+def regressed(
+    current: dict, baseline: dict, tolerance: float, noise: dict | None = None
+) -> list[str]:
+    """Gated metrics that fell by more than the tolerance, or than the baseline's
+    run-to-run range when the baseline was run with --repeat."""
     out = []
     for metric, before in baseline.items():
         if not metric.startswith(GATED) or metric not in current:
             continue
-        if current[metric] < before - tolerance:
-            out.append(f"{metric} {before} -> {current[metric]}")
+        threshold = regression_threshold(tolerance, (noise or {}).get(metric))
+        if current[metric] < before - threshold:
+            out.append(f"{metric} {before} -> {current[metric]} (allowed drop {threshold:.3f})")
     return out
 
 
