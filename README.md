@@ -29,11 +29,15 @@ assistant to a professional standard:
 | Stage | What | Status |
 | --- | --- | --- |
 | 1 | EDGAR ingestion: filing lists, 10-K download, section parsing, chunking, XBRL facts | Done |
-| 2 | Baseline RAG and eval harness: Postgres index, vector search, cited answers, golden set v1 | In review |
-| 3 | Better retrieval: hybrid search, reranker | Planned |
-| 4 | Agentic tools and numeric grounding guard | Planned |
-| 5 | Security, governance and cost controls | Planned |
-| 6 | API, UI, CI eval gates, deployed demo | Planned |
+| 2 | Baseline RAG and eval harness: Postgres index, vector search, cited answers, golden set v1 | Done |
+| 3 | Retrieval quality: evidence metric, question filters, table captions, hybrid search | Done |
+| 4 | Agentic tools: XBRL facts, calculator and search; failure breakdown by cause | In review |
+| 5 | Golden set v2, sealed test split, larger corpus, calibrated judge, error bars | Planned |
+| 6 | Guards, security and governance: grounded numbers, no advice, injection tests | Planned |
+| 7 | Observability and cost controls: audit log, traces, caching, routing | Planned |
+| 8 | API, web UI and CI answer-eval gate | Planned |
+| 9 | Deployment and live demo | Planned |
+| 10 | Final evaluation on the test split and writeup | Planned |
 
 ## Architecture
 
@@ -110,21 +114,27 @@ print(answer.render())
 
 ### How a question is answered
 
-1. `query.py` reads the companies and fiscal years the question names and turns them into
-   filters.
-2. `retrieval.py` searches those filings two ways, by meaning (pgvector) and by keywords
-   with finance synonyms (Postgres full-text search), and fuses the two rankings.
-3. Each chunk carries a header with its filing, section and, for tables, the caption above
-   the table (statement name and unit), added at index time by `context.py`.
-4. `answer.py` sends the chunks to Claude as citable search results; the answer cites the
-   chunks it used, or says the filings do not contain the information.
+Claude Opus 5.5 works through three tools (`agent.py`), at most 8 calls per question:
+
+| Tool | What it does |
+| --- | --- |
+| `get_facts` | Exact reported figures from the 10-K's XBRL data, by company, metric and fiscal year (`tools/facts.py`). A metric map turns "net sales" or "diluted EPS" into each company's XBRL concepts (`tools/metrics.py`). |
+| `calculate` | Changes, percentage changes, ratios and margins, computed in code (`tools/calculator.py`). |
+| `search_filings` | Hybrid search over the filing text and tables, filtered by company and year (`retrieval.py`). Each chunk carries its filing, section and table caption (`context.py`). |
+
+Facts and passages come back as citable search results, so every figure in the answer cites
+the filing it came from. When the tools find nothing, the answer says the filings do not
+contain the information. The stage 3 single-retrieval answerer (`answer.py`) is still
+available with `--pipeline rag`.
 
 ## Evaluation
 
-See [evals/README.md](evals/README.md). The golden set has 68 dev items: figure lookups and
-year-on-year changes with gold values from SEC XBRL data, narrative questions, and questions
-the assistant must refuse. CI runs unit and integration tests and a retrieval eval that
-fails the build if scores drop by more than 2 points against the recorded baseline.
+See [evals/README.md](evals/README.md). The golden set has 68 original dev items (figure
+lookups and year-on-year changes with gold values from SEC XBRL data, narrative questions,
+and questions the assistant must refuse) plus 34 stage 4 items (more year-on-year changes,
+margins and cross-company comparisons). Every report sorts wrong answers by cause. CI runs
+unit and integration tests and a retrieval eval that fails the build if scores drop by more
+than 2 points against the recorded baseline.
 
 ### Data source and fair access
 
@@ -143,9 +153,11 @@ src/filings_rag/
   query.py         company and fiscal year filters read from the question
   context.py       chunk headers and table captions added at index time
   retrieval.py     vector, full-text and hybrid search with filters
-  answer.py        cited answers from retrieved chunks
+  agent.py         tool-using answerer (stage 4 default)
+  tools/           get_facts, metric map, calculator
+  answer.py        cited answers from one retrieval (stage 3)
   evaluation/      scorers and the LLM judge
-scripts/           ingest, load_index, build_golden, build_evidence, run_eval, ask
+scripts/           ingest, load_index, build_golden(_extra), build_evidence, run_eval, ask
 evals/             frozen corpus, golden dataset, baseline reports
 tests/             unit and integration tests
 ```
