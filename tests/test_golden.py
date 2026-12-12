@@ -48,3 +48,12 @@ def test_gold_sources_point_at_filings_in_the_corpus():
     for r in items():
         for source in r["gold_sources"]:
             assert (source["ticker"], source["fiscal_year"]) in filings, r["id"]
+
+
+def test_every_numeric_item_has_evidence_chunks_in_the_corpus():
+    evidence = {
+        r["id"]: r["evidence_chunks"] for r in read_jsonl(GOLDEN.with_name("evidence.jsonl"))
+    }
+    numeric = {r["id"] for r in items() if r["category"] in ("figure_lookup", "yoy_change")}
+    assert set(evidence) == numeric
+    assert all(evidence[i] for i in numeric)

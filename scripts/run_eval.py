@@ -7,9 +7,12 @@ Modes:
 Usage:
     python scripts/run_eval.py --mode retrieval
     python scripts/run_eval.py --mode full --judge
-    python scripts/run_eval.py --mode retrieval --compare evals/reports/baseline-retrieval.json
+    python scripts/run_eval.py --mode retrieval --retriever fulltext \
+        --compare evals/reports/baseline-retrieval-fulltext.json
+    python scripts/run_eval.py --mode full --judge --save-as baseline-full-hybrid
 
-Each run writes evals/reports/<timestamp>-<mode>.json (every item) and .md (summary).
+Each run writes evals/reports/<timestamp>-<mode>-<retriever>.json (every item) and .md
+(summary), or <save-as>.json/.md.
 """
 
 from __future__ import annotations
@@ -27,6 +30,7 @@ from filings_rag.config import Settings
 from filings_rag.corpus import read_jsonl
 from filings_rag.db import connect
 from filings_rag.embeddings import make_embedder
+from filings_rag.evaluation.evidence import first_evidence_rank
 from filings_rag.evaluation.scoring import (
     GoldSource,
     first_relevant_rank,
@@ -35,7 +39,8 @@ from filings_rag.evaluation.scoring import (
     recall_at_k,
     reciprocal_rank,
 )
-from filings_rag.retrieval import Retriever
+from filings_rag.query import filters_for
+from filings_rag.retrieval import MODES, Retriever
 
 NUMERIC = ("figure_lookup", "yoy_change")
 
@@ -67,10 +72,13 @@ def summarise(results: list[dict], k: int) -> dict:
 
     def block(rows: list[dict]) -> dict:
         retrieval_rows = [r for r in rows if r["gold_sources"]]
+        evidence_rows = [r for r in rows if r.get("evidence_chunks")]
         out = {
             "items": len(rows),
             f"recall@{k}": mean([r[f"recall@{k}"] for r in retrieval_rows]),
             "mrr": mean([r["reciprocal_rank"] for r in retrieval_rows]),
+            f"evidence_recall@{k}": mean([r[f"evidence_recall@{k}"] for r in evidence_rows]),
+            "evidence_mrr": mean([r["evidence_rr"] for r in evidence_rows]),
         }
         answered = [r for r in rows if "answer" in r]
         if answered:
@@ -139,7 +147,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("retrieval", "full"), default="retrieval")
     parser.add_argument("--golden", type=Path, default=Path("evals/golden/dev.jsonl"))
-    parser.add_argument("--retriever", choices=("vector", "fulltext"), default="vector")
+    parser.add_argument("--retriever", choices=MODES, default=settings.retrieval_mode)
+    parser.add_argument(
+        "--filters",
+        choices=("auto", "none"),
+        default="auto",
+        help="auto: search only the companies and years the question names",
+    )
     parser.add_argument("--embedder", default=settings.embedding_model)
     parser.add_argument("--k", type=int, default=settings.top_k)
     parser.add_argument("--limit", type=int, help="score only the first N items")
@@ -153,12 +167,23 @@ def main() -> None:
         help="with --compare: exit 1 if any overall score drops by more than this (e.g. 0.02)",
     )
     parser.add_argument("--out", type=Path, default=Path("evals/reports"))
+    parser.add_argument(
+        "--save-as",
+        help="file name (no extension) instead of the timestamp, e.g. baseline-full-hybrid; "
+        "timestamped reports are git-ignored, named ones are meant to be committed",
+    )
     args = parser.parse_args()
 
     items = list(read_jsonl(args.golden))[: args.limit]
+    evidence_path = args.golden.with_name("evidence.jsonl")
+    evidence = (
+        {row["id"]: row["evidence_chunks"] for row in read_jsonl(evidence_path)}
+        if evidence_path.exists()
+        else {}
+    )
     conn = connect(settings.database_url)
     embedder = (
-        make_embedder(args.embedder) if args.retriever == "vector" else make_embedder("hashing")
+        make_embedder(args.embedder) if args.retriever != "fulltext" else make_embedder("hashing")
     )
     retriever = Retriever(conn, embedder, mode=args.retriever)
 
@@ -176,7 +201,8 @@ def main() -> None:
     results = []
     for n, item in enumerate(items, start=1):
         started = time.perf_counter()
-        chunks = retriever.search(item["question"], k=args.k)
+        filters = filters_for(item["question"]) if args.filters == "auto" else None
+        chunks = retriever.search(item["question"], k=args.k, filters=filters)
         gold = [
             GoldSource(g["ticker"], g["fiscal_year"], tuple(g.get("items", ())))
             for g in item["gold_sources"]
@@ -218,6 +244,15 @@ def main() -> None:
                     )
                     result["judge"] = vars(verdict)
                     result["cost_usd"] += verdict.cost_usd
+        if evidence.get(item["id"]):
+            retrieved_ids = [c.chunk_id for c in chunks]
+            evidence_rank = first_evidence_rank(retrieved_ids, evidence[item["id"]])
+            result.update(
+                evidence_chunks=evidence[item["id"]],
+                evidence_rank=evidence_rank,
+                **{f"evidence_recall@{args.k}": recall_at_k(evidence_rank, args.k)},
+                evidence_rr=reciprocal_rank(evidence_rank),
+            )
         results.append(result)
         print(f"[{n}/{len(items)}] {item['id']}: rank={rank}", flush=True)
 
@@ -228,7 +263,8 @@ def main() -> None:
             "mode": args.mode,
             "golden": str(args.golden),
             "retriever": args.retriever,
-            "embedder": args.embedder if args.retriever == "vector" else "none",
+            "embedder": args.embedder if args.retriever != "fulltext" else "none",
+            "filters": args.filters,
             "k": args.k,
             "answer_model": settings.answer_model if answerer else None,
             "answer_effort": settings.answer_effort if answerer else None,
@@ -241,7 +277,7 @@ def main() -> None:
     }
     baseline = json.loads(args.compare.read_text()) if args.compare else None
     args.out.mkdir(parents=True, exist_ok=True)
-    stem = args.out / f"{run_at}-{args.mode}-{args.retriever}"
+    stem = args.out / (args.save_as or f"{run_at}-{args.mode}-{args.retriever}")
     stem.with_suffix(".json").write_text(json.dumps(report, indent=2))
     md = markdown(report, baseline)
     stem.with_suffix(".md").write_text(md)
@@ -257,7 +293,16 @@ def main() -> None:
 
 
 # Scores where higher is better; latency and cost are reported but not gated here.
-GATED = ("recall@", "mrr", "numeric_exact", "refusal_accuracy", "key_point_recall", "judge_correct")
+GATED = (
+    "recall@",
+    "mrr",
+    "evidence_recall@",
+    "evidence_mrr",
+    "numeric_exact",
+    "refusal_accuracy",
+    "key_point_recall",
+    "judge_correct",
+)
 
 
 def regressed(current: dict, baseline: dict, tolerance: float) -> list[str]:

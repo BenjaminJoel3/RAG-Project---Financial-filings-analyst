@@ -52,6 +52,7 @@ class Settings(BaseSettings):
     answer_model: str = "claude-opus-5-5"
     answer_effort: str = "medium"
     judge_model: str = "claude-opus-5-5"
+    retrieval_mode: str = Field("hybrid", pattern="^(vector|fulltext|hybrid)$")
     top_k: int = 5
 
     @property

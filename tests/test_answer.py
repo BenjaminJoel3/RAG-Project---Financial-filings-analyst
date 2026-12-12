@@ -16,6 +16,7 @@ def chunk(n: int) -> RetrievedChunk:
         item_title="Financial Statements and Supplementary Data",
         kind="table",
         source_url=f"https://www.sec.gov/doc{n}.htm",
+        context=f"Apple Inc. (AAPL) 10-K, fiscal year 2024, Item 8. Table: caption {n}",
         text=f"chunk text {n}",
         score=0.9,
     )
@@ -96,3 +97,17 @@ def test_render_lists_cited_sources_and_disclaimer():
     rendered = answer.render()
     assert "[1] Apple Inc. 10-K FY2024, Item 8" in rendered
     assert rendered.endswith(DISCLAIMER)
+
+
+def test_chunk_context_travels_with_the_text_so_the_model_sees_the_unit():
+    client = FakeClient([text_block("ok")])
+    Answerer(client).answer("q", [chunk(1)])
+    sent = client.requests[0]["messages"][0]["content"][0]["content"][0]["text"]
+    assert (
+        sent == "Apple Inc. (AAPL) 10-K, fiscal year 2024, Item 8. Table: caption 1\n\nchunk text 1"
+    )
+
+
+def test_prompt_allows_calculations_from_cited_figures():
+    assert "percentage change" in SYSTEM_PROMPT
+    assert "(In millions)" in SYSTEM_PROMPT

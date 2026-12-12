@@ -1,4 +1,4 @@
-.PHONY: install db-up load golden test eval-retrieval eval baseline
+.PHONY: install db-up load golden evidence test eval-retrieval eval ask
 
 install:
 	pip install -e ".[dev]"
@@ -12,6 +12,9 @@ load:
 golden:
 	python scripts/build_golden.py
 
+evidence:
+	python scripts/build_evidence.py
+
 test:
 	pytest
 
@@ -20,3 +23,7 @@ eval-retrieval:
 
 eval:
 	python scripts/run_eval.py --mode full --judge
+
+# make ask Q="What was Apple's total revenue for fiscal year 2024?"
+ask:
+	python scripts/ask.py --show-chunks "$(Q)"

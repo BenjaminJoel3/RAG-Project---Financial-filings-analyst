@@ -24,7 +24,12 @@ Rules:
 - Use only facts stated in the search results. Never use outside knowledge, and never \
 estimate or forecast figures.
 - Give exact figures as they appear in the filing, with their units and the fiscal year \
-they refer to. Say which fiscal year and company each figure belongs to.
+they refer to. Say which fiscal year and company each figure belongs to. Tables state \
+their unit in the caption above them, such as "(In millions)": include it, as in \
+"$383,285 million".
+- You may calculate figures that follow directly from figures in the search results, \
+such as a change, a percentage change or a margin. Show the figures you used and the \
+result; give percentages to two decimal places.
 - When the search results do not contain what is needed to answer, reply with exactly: \
 "{NOT_IN_FILINGS}" and then, in one sentence, what is missing.
 - Do not give investment advice or recommendations to buy, sell or hold any security. If \
@@ -70,13 +75,18 @@ class Answer:
         return "\n".join(lines)
 
 
+def chunk_with_context(chunk: RetrievedChunk) -> str:
+    """The chunk text under its header, so a table's caption (and unit) travels with it."""
+    return f"{chunk.context}\n\n{chunk.text}" if chunk.context else chunk.text
+
+
 def search_result_blocks(chunks: list[RetrievedChunk]) -> list[dict[str, Any]]:
     return [
         {
             "type": "search_result",
             "source": chunk.source_url,
             "title": chunk.label,
-            "content": [{"type": "text", "text": chunk.text}],
+            "content": [{"type": "text", "text": chunk_with_context(chunk)}],
             "citations": {"enabled": True},
         }
         for chunk in chunks

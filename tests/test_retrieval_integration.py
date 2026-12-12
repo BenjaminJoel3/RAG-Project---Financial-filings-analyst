@@ -76,6 +76,39 @@ def test_vector_and_fulltext_search_with_filters(conn):
     assert hits[0].label == "AAPL Inc. 10-K FY2024, Item 1A (Section)"
 
 
+def test_hybrid_search_and_context_headers(conn):
+    embedder = HashingEmbedder()
+    init_schema(conn, embedder.dimension)
+    table = {
+        **row("t1", "AAPL", 2024, "8", "| Total net sales | 391,035 | 383,285 |"),
+        "kind": "table",
+        "context": "Apple Inc. 10-K, Item 8. Table: CONSOLIDATED STATEMENTS OF OPERATIONS",
+    }
+    upsert_chunks(conn, [*ROWS, table], embedder)
+
+    # "operations" appears only in the table's caption, which is keyword-indexed.
+    fulltext = Retriever(conn, embedder, mode="fulltext")
+    hits = fulltext.search("statements of operations", k=5)
+    assert [c.chunk_id for c in hits] == ["t1"]
+    assert hits[0].context.endswith("STATEMENTS OF OPERATIONS")
+
+    # Synonyms: "revenue" also searches "sales", so the table is found by keyword too.
+    hybrid = Retriever(conn, embedder, mode="hybrid")
+    hits = hybrid.search(
+        "total revenue", k=3, filters=Filters(tickers=("AAPL",), fiscal_years=(2024,))
+    )
+    assert "t1" in [c.chunk_id for c in hits]
+    assert all(c.ticker == "AAPL" and c.fiscal_year == 2024 for c in hits)
+
+
+def test_schema_rebuilds_when_the_context_column_is_missing(conn):
+    conn.execute("CREATE TABLE chunks (chunk_id text PRIMARY KEY, embedding vector(384))")
+    conn.execute("INSERT INTO chunks VALUES ('old', NULL)")
+    init_schema(conn, 384)
+    assert conn.execute("SELECT count(*) FROM chunks").fetchone()[0] == 0
+    upsert_chunks(conn, ROWS[:1], HashingEmbedder(384))
+
+
 def test_upsert_replaces_existing_chunks(conn):
     embedder = HashingEmbedder()
     init_schema(conn, embedder.dimension)

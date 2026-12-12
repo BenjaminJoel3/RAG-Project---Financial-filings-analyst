@@ -14,6 +14,7 @@ import time
 from pathlib import Path
 
 from filings_rag.config import Settings
+from filings_rag.context import add_context
 from filings_rag.corpus import corpus_files, read_jsonl
 from filings_rag.db import connect, init_schema, replace_facts, upsert_chunks
 from filings_rag.embeddings import make_embedder
@@ -35,7 +36,7 @@ def main() -> None:
 
     for path in corpus_files(args.corpus / "chunks"):
         started = time.perf_counter()
-        count = upsert_chunks(conn, list(read_jsonl(path)), embedder)
+        count = upsert_chunks(conn, add_context(read_jsonl(path)), embedder)
         log.info("%s: %d chunks in %.1fs", path.name, count, time.perf_counter() - started)
     for path in corpus_files(args.corpus / "facts"):
         ticker = path.name.split(".")[0]
