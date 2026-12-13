@@ -95,6 +95,14 @@ could no longer tell a better system from a lucky one:
     a refusal, but the figure is in the filing. It now expects the real figure, 2,697.
   - Two comparison items needed the answer to say "Target Corporation"; an answer that
     says "Target" is right. Comparison key points now use the short name.
+  - `refusal-001`'s gold answer still described the v1 corpus (fiscal 2021 to 2024). The
+    wording is updated; refusals are not scored on it.
+  - A full check before the rerun recomputed every numeric gold value with the facts tool,
+    confirmed that every gold source is in the corpus, and found every narrative key point,
+    number and date in the filings it cites. It found nothing else to fix. Two figures are
+    asked in both dev and test, once as a plain lookup and once as an ambiguous-year
+    question (Home Depot FY2024 revenue, Kroger FY2023 revenue). The agent reads figures
+    through its tools rather than recalling them, so the sealed split is left as it is.
   - The report for a run on the test split alone listed the test items as dev items. The
     sealed split is now reported under its own heading and never counted in `all_dev`.
 
