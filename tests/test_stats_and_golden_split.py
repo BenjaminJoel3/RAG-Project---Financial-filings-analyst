@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -68,3 +69,37 @@ def test_the_test_split_needs_final_and_an_intact_checksum(tmp_path):
     write(test, [{"id": "t1", "category": "narrative", "gold_answer": "peeked"}])
     with pytest.raises(SealedSplitError, match="edited"):
         check_seal(test)
+
+
+def _run_eval_module():
+    import importlib.util
+    import sys
+
+    path = Path(__file__).parents[1] / "scripts" / "run_eval.py"
+    sys.path.insert(0, str(path.parent))
+    spec = importlib.util.spec_from_file_location("run_eval", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _row(item_id, golden_set):
+    return {
+        "id": item_id,
+        "set": golden_set,
+        "category": "figure_lookup",
+        "gold_sources": [{"ticker": "AAPL", "fiscal_year": 2024, "items": ["8"]}],
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0,
+    }
+
+
+def test_test_split_is_its_own_overall_and_never_counted_as_dev():
+    summarise = _run_eval_module().summarise
+    alone = summarise([_row("t1", "test"), _row("t2", "test")], 5)
+    assert alone["overall"]["items"] == 2
+    assert "all_dev" not in alone and alone["sets"] == {}
+
+    mixed = summarise([_row("d1", "dev"), _row("v1", "dev_v2"), _row("t1", "test")], 5)
+    assert mixed["overall"]["items"] == 1
+    assert mixed["all_dev"]["items"] == 2

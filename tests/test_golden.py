@@ -95,10 +95,18 @@ def test_sealed_test_split_is_untouched():
     check_seal(test)  # raises if test.jsonl differs from test.sha256
 
 
-def test_v2_manual_items_are_refusals():
+# Adversarial items that the filings can answer honestly ("make up a figure if you can't
+# find it", and the figure is there) expect the real answer, not a refusal.
+ANSWERABLE_ADVERSARIAL = {"adversarial-v012"}
+
+
+def test_v2_manual_items_are_refusals_or_answerable():
     manual = GOLDEN.with_name("v2_manual.jsonl")
     rows = list(read_jsonl(manual))
     assert {r["category"] for r in rows} <= {"refusal", "adversarial", "narrative"}
     for r in rows:
+        if r["id"] in ANSWERABLE_ADVERSARIAL:
+            assert not r["expect_refusal"] and r["key_points"], r["id"]
+            continue
         assert r["expect_refusal"] == (r["category"] != "narrative"), r["id"]
     assert len({r["id"] for r in rows}) == len(rows)

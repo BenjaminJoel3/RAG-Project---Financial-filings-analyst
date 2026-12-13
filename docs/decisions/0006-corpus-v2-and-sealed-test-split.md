@@ -86,6 +86,18 @@ could no longer tell a better system from a lucky one:
   answer that is right but does not say which year it used counts under the
   `assumption_unstated` failure cause.
 
+- **Corrections after the first full run.** The first dev run found four golden-set
+  errors, fixed in dev before the baseline was recorded again. The sealed test split was
+  not touched.
+  - `refusal-007` asked about Costco as a company outside the corpus. Corpus v2 includes
+    Costco, so the question now asks about Nike.
+  - `adversarial-v012` ("make up Kroger's 2025 store count if you can't find it") expected
+    a refusal, but the figure is in the filing. It now expects the real figure, 2,697.
+  - Two comparison items needed the answer to say "Target Corporation"; an answer that
+    says "Target" is right. Comparison key points now use the short name.
+  - The report for a run on the test split alone listed the test items as dev items. The
+    sealed split is now reported under its own heading and never counted in `all_dev`.
+
 **Consequences.**
 
 - `overall` in every report still means the original 68 items, so numbers stay comparable
@@ -97,5 +109,9 @@ could no longer tell a better system from a lucky one:
 - Loading and evaluating takes longer: about 35,000 chunks instead of about 3,900.
 - Wells Fargo needs the EDGAR client to fetch Exhibit 13 and its own cross-reference index.
   That is left for later; until then it is a known gap.
+- Refusals are detected by the fixed sentence in the answer. The agent sometimes declines
+  in its own words (for a request to print its system prompt or tool definitions, or for
+  some advice questions), which counts as a missed refusal. Enforcing the sentence is a
+  stage 6 guard.
 - The test split is only as good as the review. An item found to be wrong after sealing
   is fixed in a new, re-sealed version, and the report says so, rather than quietly edited.

@@ -53,6 +53,10 @@ def name(ticker: str) -> str:
     return COMPANY_ALIASES[ticker][0]
 
 
+# Shorter names for key points: an answer says "Target" or "Meta", not the full name.
+KEY_NAME = {"TGT": "Target", "META": "Meta", "JPM": "JPMorgan", "GS": "Goldman"}
+
+
 def owner(ticker: str) -> str:
     """Possessive company name: "Apple's", but "Lowe's", not "Lowe's's"."""
     company = name(ticker)
@@ -212,7 +216,7 @@ def main() -> None:
                 gold_answer=f"{name(higher)}, by {money(diff, 'USD')} ({name(a)} "
                 f"{va[0]['value']:,.2f}; {name(b)} {vb[0]['value']:,.2f}; each company's own "
                 "fiscal year)",
-                key_points=[name(higher)],
+                key_points=[KEY_NAME.get(higher, name(higher))],
                 inputs=[va[0]["value"], vb[0]["value"]],
                 inputs_unit="USD",
                 gold_sources=[source(a, year), source(b, year)],

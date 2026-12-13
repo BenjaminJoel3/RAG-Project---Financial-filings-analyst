@@ -54,6 +54,7 @@ DEFAULT_GOLDEN = (
     Path("evals/golden/dev_v2.jsonl"),
 )
 MAIN_SET = "dev"  # the original 68 items: "overall" is always scored on these
+TEST_SET = "test"  # the sealed split, never counted as dev
 
 
 def git_commit() -> str:
@@ -129,13 +130,18 @@ def summarise(results: list[dict], k: int) -> dict:
     sets: dict[str, list[dict]] = defaultdict(list)
     for r in results:
         sets[r["set"]].append(r)
-    main = sets.pop(MAIN_SET, None) or results
+    main = sets.pop(MAIN_SET, None)
+    if main is None and len(sets) == 1:
+        # One golden file on its own (the sealed test split, say): it is the overall.
+        main = sets.pop(next(iter(sets)))
+    main = main or results
     summary = {"overall": block(main), "by_category": by_category(main), "ci95": ci95(main, k)}
     if any("answer" in r for r in results):
         summary["failures"] = breakdown(main)
-    if sets:
-        # Golden set v2 dev score: every dev item, original and added.
-        summary["all_dev"] = block(results)
+    dev_rows = [r for r in results if r["set"] != TEST_SET]
+    if sets and len(dev_rows) > len(main):
+        # Golden set v2 dev score: every dev item, original and added, never test items.
+        summary["all_dev"] = block(dev_rows)
     summary["sets"] = {
         name: {"overall": block(rows), "by_category": by_category(rows)}
         | ({"failures": breakdown(rows)} if any("answer" in r for r in rows) else {})
@@ -227,7 +233,9 @@ def markdown(report: dict, baseline: dict | None) -> str:
         set_metrics = list(block["overall"])
         lines += [
             "",
-            f"## Items added later: {name} ({block['overall']['items']} items)",
+            f"## Sealed test split ({block['overall']['items']} items)"
+            if name == TEST_SET
+            else f"## Items added later: {name} ({block['overall']['items']} items)",
             "",
             "| Slice | " + " | ".join(set_metrics) + " |",
             "| --- |" + " --- |" * len(set_metrics),
