@@ -37,7 +37,7 @@ assistant to a professional standard:
 | 6 | Guards, security and governance: grounded numbers, no advice, injection tests | Planned |
 | 7 | Observability and cost controls: audit log, traces, caching, routing | Planned |
 | 8 | API, web UI and CI answer-eval gate | Planned |
-| 9 | Deployment and live demo | Planned |
+| 9 | Demo video or GIF in the README, plus setup and run instructions | Planned |
 | 10 | Final evaluation on the test split and writeup | Planned |
 
 ## Architecture

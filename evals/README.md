@@ -76,14 +76,28 @@ Every full eval sorts wrong answers by cause (`src/filings_rag/evaluation/failur
 make db-up && make load          # Postgres with pgvector, then index the corpus
 make eval-retrieval              # free: retrieval metrics, no API key
 make eval                        # answers + judge on dev; needs ANTHROPIC_API_KEY
-python scripts/run_eval.py --mode full --judge --repeat 3   # spread across 3 runs
-python scripts/run_eval.py --mode full --judge --final      # sealed test split, once per stage
+python scripts/run_eval.py --mode full --judge --repeat 2   # stage baseline: spread across 2 runs
+python scripts/run_eval.py --mode full --judge --golden evals/golden/test.jsonl --final   # sealed test split, once per stage
 python scripts/run_eval.py --mode retrieval --retriever fulltext --compare evals/reports/baseline-retrieval-fulltext.json
 ```
 
 Reports land in `evals/reports/` as JSON (every item, every answer) and Markdown (summary).
 Timestamped reports are git-ignored; pass `--save-as <name>` for a report meant to be
 committed, such as a new baseline.
+
+### Run budget
+
+Each full run costs about $0.036 a question (about $6.50 for the 179 dev items), so runs
+follow these rules:
+
+| Run | Flags | When |
+| --- | --- | --- |
+| Quick check while building | `--limit 40` | Trying a change before a real run. Never for a recorded baseline, a number in a PR or the README, a `--compare` gate, or the test split. |
+| Stage baseline | `--repeat 2 --save-as baseline-…` | Once at the end of stages 5 to 9, on all dev items. |
+| Final baseline | `--repeat 3` | Stage 10 only. |
+| Sealed test split | `--golden evals/golden/test.jsonl --final` | Once at the end of a stage, after the baseline; nothing is tuned after it. |
+
+Retrieval-mode runs are free and need no limit.
 
 Useful flags: `--pipeline agent|rag` (tools, or stage 3's single retrieval),
 `--retriever vector|fulltext|hybrid`, `--filters none` (search the whole corpus, as stage 2

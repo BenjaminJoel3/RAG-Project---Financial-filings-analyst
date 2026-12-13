@@ -78,6 +78,9 @@ could no longer tell a better system from a lucky one:
     resamples over items).
   - `--repeat N` answers every item N times and reports the spread of each metric across
     runs (min, max, standard deviation).
+  - Stage baselines use `--repeat 2`, and the stage 10 baseline uses `--repeat 3`.
+    `--limit 40` is for quick checks while building. It is never used for a recorded or
+    reported number, or on the test split (see the run budget in `evals/README.md`).
   - The regression gate allows a drop of the larger of the set tolerance and the
     baseline's own run-to-run range, so noise alone does not fail a build.
 - **Ambiguous years.** The agent prompt says to read a bare year as the company's
