@@ -8,8 +8,8 @@ section, and refusals when the filings don't say.
 > does management give?"
 
 The assistant answers from the filings only: figures come from SEC XBRL data or a deterministic
-calculator, text comes from retrieved filing sections, and an output guard rejects any number
-that is not grounded in a source. It never gives investment advice.
+calculator, and text comes from retrieved filing sections. It declines to give investment
+advice. An output guard that rejects any number not grounded in a source is planned for stage 6.
 
 ## Why this project
 
@@ -24,20 +24,37 @@ assistant to a professional standard:
 - **Security, governance and cost controls**: injection defences, no-advice guard, audit log,
   per-question cost tracking.
 
-## Status
+## Status and roadmap
+
+Stages 1 to 4 are merged and stage 5a is in review. Each stage ships as one pull request with
+tests, eval results against the committed baseline, and a decision record in
+[docs/decisions](docs/decisions).
+
+### Done
+
+| Stage | What was built | Result (dev golden set unless stated) |
+| --- | --- | --- |
+| 1 | EDGAR ingestion: filing lists, 10-K download, section parsing, chunking, XBRL facts | Apple FY2024 revenue from XBRL matches the 10-K |
+| 2 | Baseline RAG and eval harness: Postgres index, vector search, cited answers, golden set v1 | Baseline to beat: 15% of figures exact, 64% false refusals |
+| 3 | Retrieval quality: evidence metric, question filters, table captions, hybrid search | 91% of figures exact, 5% false refusals |
+| 4 | Agentic tools: XBRL facts, calculator and search; failure breakdown by cause | Every figure exact on 80 numeric questions, 0% false refusals, $0.03 a question |
+
+### In review
 
 | Stage | What | Status |
 | --- | --- | --- |
-| 1 | EDGAR ingestion: filing lists, 10-K download, section parsing, chunking, XBRL facts | Done |
-| 2 | Baseline RAG and eval harness: Postgres index, vector search, cited answers, golden set v1 | Done |
-| 3 | Retrieval quality: evidence metric, question filters, table captions, hybrid search | Done |
-| 4 | Agentic tools: XBRL facts, calculator and search; failure breakdown by cause | In review |
-| 5 | Golden set v2, sealed test split, larger corpus, calibrated judge, error bars | Planned |
-| 6 | Guards, security and governance: grounded numbers, no advice, injection tests | Planned |
-| 7 | Observability and cost controls: audit log, traces, caching, routing | Planned |
-| 8 | API, web UI and CI answer-eval gate | Planned |
-| 9 | Deployment and live demo | Planned |
-| 10 | Final evaluation on the test split and writeup | Planned |
+| 5a | Corpus v2 (95 filings, 19 companies, FY2021 to 2025), golden set v2, sealed test split, error bars | In review |
+
+### Roadmap
+
+| Stage | What |
+| --- | --- |
+| 5b | Retrieval tuning (BM25, chunk size, number of chunks) and an LLM judge calibrated against human labels |
+| 6 | Guards, security and governance: grounded numbers, no advice, injection tests |
+| 7 | Observability and cost controls: audit log, traces, caching, routing |
+| 8 | API, web UI and CI answer-eval gate |
+| 9 | Demo video or GIF in this README, plus setup and run instructions |
+| 10 | Final evaluation on the sealed test split and a writeup |
 
 ## Architecture
 
