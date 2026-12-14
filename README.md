@@ -8,8 +8,8 @@ section, and refusals when the filings don't say.
 > does management give?"
 
 The assistant answers from the filings only: figures come from SEC XBRL data or a deterministic
-calculator, text comes from retrieved filing sections, and an output guard rejects any number
-that is not grounded in a source. It never gives investment advice.
+calculator, and text comes from retrieved filing sections. It declines to give investment
+advice. An output guard that rejects any number not grounded in a source is planned for stage 6.
 
 ## Why this project
 
@@ -24,21 +24,32 @@ assistant to a professional standard:
 - **Security, governance and cost controls**: injection defences, no-advice guard, audit log,
   per-question cost tracking.
 
-## Status
+## Status and roadmap
 
-| Stage | What | Status |
+Stages 1 to 5a are merged. Each stage ships as one pull request with
+tests, eval results against the committed baseline, and a decision record in
+[docs/decisions](docs/decisions).
+
+### Done
+
+| Stage | What was built | Result (dev golden set unless stated) |
 | --- | --- | --- |
-| 1 | EDGAR ingestion: filing lists, 10-K download, section parsing, chunking, XBRL facts | Done |
-| 2 | Baseline RAG and eval harness: Postgres index, vector search, cited answers, golden set v1 | Done |
-| 3 | Retrieval quality: evidence metric, question filters, table captions, hybrid search | Done |
-| 4 | Agentic tools: XBRL facts, calculator and search; failure breakdown by cause | Done |
-| 5a | Corpus v2 (19 companies, FY2021-2025), golden set v2, sealed test split, error bars | In review |
-| 5b | Retrieval tuning (BM25, chunk size, k) and a calibrated judge | Planned |
-| 6 | Guards, security and governance: grounded numbers, no advice, injection tests | Planned |
-| 7 | Observability and cost controls: audit log, traces, caching, routing | Planned |
-| 8 | API, web UI and CI answer-eval gate | Planned |
-| 9 | Demo video or GIF in the README, plus setup and run instructions | Planned |
-| 10 | Final evaluation on the test split and writeup | Planned |
+| 1 | EDGAR ingestion: filing lists, 10-K download, section parsing, chunking, XBRL facts | Apple FY2024 revenue from XBRL matches the 10-K |
+| 2 | Baseline RAG and eval harness: Postgres index, vector search, cited answers, golden set v1 | Baseline to beat: 15% of figures exact, 64% false refusals |
+| 3 | Retrieval quality: evidence metric, question filters, table captions, hybrid search | 91% of figures exact, 5% false refusals |
+| 4 | Agentic tools: XBRL facts, calculator and search; failure breakdown by cause | Every figure exact on 80 numeric questions, 0% false refusals, $0.03 a question |
+| 5a | Corpus v2 (95 filings, 19 companies, FY2021 to 2025), golden set v2, sealed test split, error bars | On 79 sealed held-out questions: every figure exact, 0% false refusals, 94% of narrative answers judged correct |
+
+### Roadmap
+
+| Stage | What |
+| --- | --- |
+| 5b | Retrieval tuning (BM25, chunk size, number of chunks) and an LLM judge calibrated against human labels |
+| 6 | Guards, security and governance: grounded numbers, no advice, injection tests |
+| 7 | Observability and cost controls: audit log, traces, caching, routing |
+| 8 | API, web UI and CI answer-eval gate |
+| 9 | Demo video or GIF in this README, plus setup and run instructions |
+| 10 | Final evaluation on the sealed test split and a writeup |
 
 ## Architecture
 
@@ -61,7 +72,7 @@ cp .env.example .env        # set SEC_USER_AGENT and ANTHROPIC_API_KEY
 make test                   # unit tests (integration tests run when DATABASE_URL is set)
 
 make db-up                  # Postgres with pgvector on localhost:5432 (or see below)
-make load                   # index the frozen eval corpus (12 filings) with embeddings
+make load                   # index the frozen eval corpus (95 filings) with embeddings
 make eval-retrieval         # recall@5 and MRR on the golden set; free
 make eval                   # answers, scores and judge; uses the Anthropic API
 ```
@@ -134,7 +145,7 @@ See [evals/README.md](evals/README.md). The eval corpus is 95 frozen 10-K filing
 large US companies, fiscal years 2021 to 2025. The golden set has 68 original dev items
 (figure lookups and year-on-year changes with gold values from SEC XBRL data, narrative
 questions, and questions the assistant must refuse), 34 stage 4 items (more year-on-year
-changes, margins and cross-company comparisons) and golden set v2: 159 items across eight
+changes, margins and cross-company comparisons) and golden set v2: 156 reviewed items across eight
 categories, about 30% of them in a sealed test split that is run once per stage. Every
 report gives 95% confidence intervals and sorts wrong answers by cause. CI runs unit and
 integration tests and a retrieval eval that fails the build if scores drop by more than 2
