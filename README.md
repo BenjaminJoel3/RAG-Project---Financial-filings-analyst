@@ -32,7 +32,7 @@ tests, eval results against the committed baseline, and a decision record in
 
 ### Done
 
-| Stage | What was built | Result on the dev golden set |
+| Stage | What was built | Result (dev golden set unless stated) |
 | --- | --- | --- |
 | 1 | EDGAR ingestion: filing lists, 10-K download, section parsing, chunking, XBRL facts | Apple FY2024 revenue from XBRL matches the 10-K |
 | 2 | Baseline RAG and eval harness: Postgres index, vector search, cited answers, golden set v1 | Baseline to beat: 15% of figures exact, 64% false refusals |
