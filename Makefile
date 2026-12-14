@@ -1,4 +1,4 @@
-.PHONY: install db-up load golden evidence test eval-retrieval eval ask
+.PHONY: corpus install db-up load golden evidence test eval-retrieval eval ask
 
 install:
 	pip install -e ".[dev]"
@@ -28,3 +28,9 @@ eval:
 # make ask Q="What was Apple's total revenue for fiscal year 2024?"
 ask:
 	python scripts/ask.py --show-chunks "$(Q)"
+
+# Ingest about 100 10-Ks from EDGAR (needs SEC_USER_AGENT) and freeze them as the eval corpus.
+corpus:
+	mkdir -p data
+	python scripts/ingest.py 2>&1 | tee data/ingest.log
+	python scripts/freeze_corpus.py --version v2

@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import time
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
-from datetime import date
+from dataclasses import dataclass, replace
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +22,8 @@ import httpx
 
 SEC_WWW = "https://www.sec.gov"
 SEC_DATA = "https://data.sec.gov"
+
+log = logging.getLogger(__name__)
 TICKERS_URL = f"{SEC_WWW}/files/company_tickers.json"
 
 
@@ -193,7 +196,7 @@ class EdgarClient:
         the changed part of the report.
         """
         found: dict[str, Filing] = {}
-        labels = self.fiscal_year_labels(company)
+        xbrl_labels = self.fiscal_year_labels(company)
         # A fiscal year can end up to a year before the calendar year it is named after.
         oldest_wanted = min(fiscal_years) - 1
         for page in self._submission_pages(company):
@@ -211,21 +214,33 @@ class EdgarClient:
                 page_oldest_filing_year = filed_date.year
                 if form not in forms or not reported:
                     continue
-                filing = Filing(
-                    company=company,
-                    form=form,
-                    accession_number=accession,
-                    filing_date=filed_date,
-                    report_date=date.fromisoformat(reported),
-                    primary_document=document,
-                    fiscal_year_label=labels.get(accession),
+                found.setdefault(
+                    accession,
+                    Filing(
+                        company=company,
+                        form=form,
+                        accession_number=accession,
+                        filing_date=filed_date,
+                        report_date=date.fromisoformat(reported),
+                        primary_document=document,
+                    ),
                 )
-                if filing.fiscal_year in fiscal_years:
-                    found.setdefault(accession, filing)
             # Pages run newest to oldest; stop once a page reaches filings older than needed.
             if page_oldest_filing_year is not None and page_oldest_filing_year < oldest_wanted:
                 break
-        return sorted(found.values(), key=lambda f: f.report_date, reverse=True)
+        # Older filings may follow an older naming convention; label only the recent ones.
+        recent = [f for f in found.values() if f.report_date.year >= oldest_wanted]
+        labels = consistent_labels(
+            [
+                (f.accession_number, f.report_date, xbrl_labels.get(f.accession_number))
+                for f in recent
+            ]
+        )
+        labelled = [
+            replace(f, fiscal_year_label=labels.get(f.accession_number)) for f in found.values()
+        ]
+        wanted = [f for f in labelled if f.fiscal_year in fiscal_years]
+        return sorted(wanted, key=lambda f: f.report_date, reverse=True)
 
     def download_filing(self, filing: Filing) -> str:
         return self.get_bytes(filing.url).decode("utf-8", errors="replace")
@@ -240,6 +255,43 @@ class EdgarClient:
         """All values the company reported in 10-K filings, from the XBRL company facts API."""
         data = self.get_json(f"{SEC_DATA}/api/xbrl/companyfacts/CIK{company.cik10}.json")
         return list(parse_company_facts(data, company.ticker))
+
+
+# A fiscal year that ends in the first days of January is named after the year before
+# (52/53-week years ending "on the Saturday nearest December 31").
+_YEAR_END_GRACE = timedelta(days=10)
+
+
+def consistent_labels(
+    filings: list[tuple[str, date, int | None]],
+) -> dict[str, int]:
+    """One fiscal-year label per 10-K, consistent across the company's filings.
+
+    A company names its fiscal years the same way every year, so the label is the year the
+    period ends in plus a fixed offset (Walmart: +0 for the year ended January 2025, called
+    fiscal 2025; Home Depot: -1 for the year ended February 2025, called fiscal 2024). The
+    offset is the most common one among the XBRL labels (DocumentFiscalYearFocus), so one
+    mis-tagged filing cannot give two 10-Ks the same fiscal year, as happened with Kroger.
+    """
+    offsets = Counter(
+        label - (report - _YEAR_END_GRACE).year for _, report, label in filings if label is not None
+    )
+    if not offsets:
+        return {}
+    offset = offsets.most_common(1)[0][0]
+    out = {}
+    for accession, report, label in filings:
+        derived = (report - _YEAR_END_GRACE).year + offset
+        if label is not None and label != derived:
+            log.warning(
+                "%s: XBRL says fiscal %s but the company's convention gives %s; using %s",
+                accession,
+                label,
+                derived,
+                derived,
+            )
+        out[accession] = derived
+    return out
 
 
 def fiscal_year_labels(facts: list[Fact]) -> dict[str, int]:

@@ -16,7 +16,9 @@ from collections.abc import Iterable
 
 # Running page footers and headers, e.g. "Apple Inc. | 2023 Form 10-K | 27" or "42".
 _PAGE_FURNITURE = re.compile(
-    r"(\|\s*(?:19|20)\d{2}\s+Form\s+10-K\s*\|)|^\s*(?:Page\s+)?\d{1,3}\s*$|^table of contents$",
+    r"(\|\s*(?:19|20)\d{2}\s+Form\s+10-K\s*\|)"  # "Apple Inc. | 2023 Form 10-K | 27"
+    r"|(/(?:19|20)\d{2}\s+Form\s+10-K\b)"  # "JPMorgan Chase & Co./2024 Form 10-K 172"
+    r"|^\s*(?:Page\s+)?\d{1,3}\s*$|^table of contents$",
     re.IGNORECASE,
 )
 CAPTION_MAX_CHARS = 300

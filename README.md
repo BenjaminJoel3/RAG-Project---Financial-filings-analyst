@@ -26,7 +26,7 @@ assistant to a professional standard:
 
 ## Status and roadmap
 
-Stages 1 to 4 are merged and stage 5a is in review. Each stage ships as one pull request with
+Stages 1 to 5a are merged. Each stage ships as one pull request with
 tests, eval results against the committed baseline, and a decision record in
 [docs/decisions](docs/decisions).
 
@@ -38,12 +38,7 @@ tests, eval results against the committed baseline, and a decision record in
 | 2 | Baseline RAG and eval harness: Postgres index, vector search, cited answers, golden set v1 | Baseline to beat: 15% of figures exact, 64% false refusals |
 | 3 | Retrieval quality: evidence metric, question filters, table captions, hybrid search | 91% of figures exact, 5% false refusals |
 | 4 | Agentic tools: XBRL facts, calculator and search; failure breakdown by cause | Every figure exact on 80 numeric questions, 0% false refusals, $0.03 a question |
-
-### In review
-
-| Stage | What | Status |
-| --- | --- | --- |
-| 5a | Corpus v2 (95 filings, 19 companies, FY2021 to 2025), golden set v2, sealed test split, error bars | In review |
+| 5a | Corpus v2 (95 filings, 19 companies, FY2021 to 2025), golden set v2, sealed test split, error bars | On 79 sealed held-out questions: every figure exact, 0% false refusals, 94% of narrative answers judged correct |
 
 ### Roadmap
 
@@ -77,7 +72,7 @@ cp .env.example .env        # set SEC_USER_AGENT and ANTHROPIC_API_KEY
 make test                   # unit tests (integration tests run when DATABASE_URL is set)
 
 make db-up                  # Postgres with pgvector on localhost:5432 (or see below)
-make load                   # index the frozen eval corpus (12 filings) with embeddings
+make load                   # index the frozen eval corpus (95 filings) with embeddings
 make eval-retrieval         # recall@5 and MRR on the golden set; free
 make eval                   # answers, scores and judge; uses the Anthropic API
 ```
@@ -146,12 +141,15 @@ available with `--pipeline rag`.
 
 ## Evaluation
 
-See [evals/README.md](evals/README.md). The golden set has 68 original dev items (figure
-lookups and year-on-year changes with gold values from SEC XBRL data, narrative questions,
-and questions the assistant must refuse) plus 34 stage 4 items (more year-on-year changes,
-margins and cross-company comparisons). Every report sorts wrong answers by cause. CI runs
-unit and integration tests and a retrieval eval that fails the build if scores drop by more
-than 2 points against the recorded baseline.
+See [evals/README.md](evals/README.md). The eval corpus is 95 frozen 10-K filings from 19
+large US companies, fiscal years 2021 to 2025. The golden set has 68 original dev items
+(figure lookups and year-on-year changes with gold values from SEC XBRL data, narrative
+questions, and questions the assistant must refuse), 34 stage 4 items (more year-on-year
+changes, margins and cross-company comparisons) and golden set v2: 156 reviewed items across eight
+categories, about 30% of them in a sealed test split that is run once per stage. Every
+report gives 95% confidence intervals and sorts wrong answers by cause. CI runs unit and
+integration tests and a retrieval eval that fails the build if scores drop by more than 2
+points against the recorded baseline.
 
 ### Data source and fair access
 

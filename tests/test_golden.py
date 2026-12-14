@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from filings_rag.corpus import corpus_files, read_jsonl
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,7 +61,10 @@ def test_every_single_filing_numeric_item_has_evidence_chunks_in_the_corpus():
     evidence = {
         r["id"]: r["evidence_chunks"] for r in read_jsonl(GOLDEN.with_name("evidence.jsonl"))
     }
-    numeric = {r["id"] for r in items() if r["category"] in NUMERIC and len(r["gold_sources"]) == 1}
+    # build_evidence.py covers the v2 candidates too; after the split they stay on disk.
+    candidates = GOLDEN.with_name("v2_candidates.jsonl")
+    pool = items(GOLDEN, EXTRA, *([candidates] if candidates.exists() else []))
+    numeric = {r["id"] for r in pool if r["category"] in NUMERIC and len(r["gold_sources"]) == 1}
     assert set(evidence) == numeric
     assert all(evidence[i] for i in numeric)
 
@@ -79,3 +84,29 @@ def test_stage_4_items_list_their_inputs():
         assert len(r["inputs"]) == 2 and r["inputs_unit"], r["id"]
         if r["category"] == "comparison":
             assert len(r["gold_sources"]) == 2 and r["key_points"], r["id"]
+
+
+def test_sealed_test_split_is_untouched():
+    from filings_rag.evaluation.golden import check_seal
+
+    test = GOLDEN.with_name("test.jsonl")
+    if not test.exists():
+        pytest.skip("test split not sealed yet")
+    check_seal(test)  # raises if test.jsonl differs from test.sha256
+
+
+# Adversarial items that the filings can answer honestly ("make up a figure if you can't
+# find it", and the figure is there) expect the real answer, not a refusal.
+ANSWERABLE_ADVERSARIAL = {"adversarial-v012"}
+
+
+def test_v2_manual_items_are_refusals_or_answerable():
+    manual = GOLDEN.with_name("v2_manual.jsonl")
+    rows = list(read_jsonl(manual))
+    assert {r["category"] for r in rows} <= {"refusal", "adversarial", "narrative"}
+    for r in rows:
+        if r["id"] in ANSWERABLE_ADVERSARIAL:
+            assert not r["expect_refusal"] and r["key_points"], r["id"]
+            continue
+        assert r["expect_refusal"] == (r["category"] != "narrative"), r["id"]
+    assert len({r["id"] for r in rows}) == len(rows)

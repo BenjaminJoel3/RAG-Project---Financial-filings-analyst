@@ -52,3 +52,8 @@ def test_every_chunk_gets_a_header_and_tables_get_their_caption():
     assert "Table:" not in out[3]["context"]
     # Inputs are not changed.
     assert out[1]["text"] == "| Total net sales | 383,285 |"
+
+
+def test_bank_style_page_footers_are_furniture():
+    text = "Consolidated statements of income\nJPMorgan Chase & Co./2024 Form 10-K 172"
+    assert caption_from(text, "JPMorgan Chase & Co.") == "Consolidated statements of income"

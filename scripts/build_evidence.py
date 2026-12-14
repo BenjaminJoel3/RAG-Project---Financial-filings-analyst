@@ -19,7 +19,7 @@ from filings_rag.evaluation.evidence import evidence_chunks, gold_inputs
 
 CORPUS = Path("evals/corpus/chunks")
 GOLDEN = Path("evals/golden")
-GOLDEN_FILES = ("dev.jsonl", "dev_extra.jsonl")
+GOLDEN_FILES = ("dev.jsonl", "dev_extra.jsonl", "v2_candidates.jsonl")  # v2 covers test too
 
 
 def main() -> None:

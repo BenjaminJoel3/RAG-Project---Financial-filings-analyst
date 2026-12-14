@@ -1,0 +1,763 @@
+{
+  "version": "v2",
+  "filings": {
+    "AAPL": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0000320193-21-000105",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019321000105/aapl-20210925.htm",
+        "chunks": 162
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0000320193-22-000108",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000108/aapl-20220924.htm",
+        "chunks": 161
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0000320193-23-000106",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm",
+        "chunks": 164
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0000320193-24-000123",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+        "chunks": 160
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0000320193-25-000079",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm",
+        "chunks": 156
+      }
+    ],
+    "AMZN": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0001018724-22-000005",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000005/amzn-20211231.htm",
+        "chunks": 201
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0001018724-23-000004",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000004/amzn-20221231.htm",
+        "chunks": 207
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0001018724-24-000008",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/amzn-20231231.htm",
+        "chunks": 215
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0001018724-25-000004",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/amzn-20241231.htm",
+        "chunks": 210
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0001018724-26-000004",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm",
+        "chunks": 211
+      }
+    ],
+    "BAC": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0000070858-22-000062",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/70858/000007085822000062/bac-20211231.htm",
+        "chunks": 576
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0000070858-23-000092",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/70858/000007085823000092/bac-20221231.htm",
+        "chunks": 563
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0000070858-24-000122",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/70858/000007085824000122/bac-20231231.htm",
+        "chunks": 565
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0000070858-25-000139",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/70858/000007085825000139/bac-20241231.htm",
+        "chunks": 562
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0000070858-26-000157",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000157/bac-20251231.htm",
+        "chunks": 557
+      }
+    ],
+    "C": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0000831001-22-000036",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/831001/000083100122000036/c-20211231.htm",
+        "chunks": 853
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0000831001-23-000037",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/831001/000083100123000037/c-20221231.htm",
+        "chunks": 861
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0000831001-24-000033",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/831001/000083100124000033/c-20231231.htm",
+        "chunks": 878
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0000831001-25-000067",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/831001/000083100125000067/c-20241231.htm",
+        "chunks": 876
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0000831001-26-000011",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/831001/000083100126000011/c-20251231.htm",
+        "chunks": 816
+      }
+    ],
+    "COST": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0000909832-21-000014",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/909832/000090983221000014/cost-20210829.htm",
+        "chunks": 144
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0000909832-22-000021",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/909832/000090983222000021/cost-20220828.htm",
+        "chunks": 141
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0000909832-23-000042",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/909832/000090983223000042/cost-20230903.htm",
+        "chunks": 140
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0000909832-24-000049",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/909832/000090983224000049/cost-20240901.htm",
+        "chunks": 142
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0000909832-25-000101",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/909832/000090983225000101/cost-20250831.htm",
+        "chunks": 165
+      }
+    ],
+    "DG": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0001558370-22-003921",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/29534/000155837022003921/dg-20220128x10k.htm",
+        "chunks": 182
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0001558370-23-004574",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/29534/000155837023004574/dg-20230203x10k.htm",
+        "chunks": 194
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0001558370-24-003813",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/29534/000155837024003813/dg-20240202x10k.htm",
+        "chunks": 194
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0001558370-25-003413",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/29534/000155837025003413/dg-20250131x10k.htm",
+        "chunks": 206
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0001104659-26-032325",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/29534/000110465926032325/dg-20260130x10k.htm",
+        "chunks": 221
+      }
+    ],
+    "GOOGL": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0001652044-22-000019",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000019/goog-20211231.htm",
+        "chunks": 262
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0001652044-23-000016",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000016/goog-20221231.htm",
+        "chunks": 259
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0001652044-24-000022",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000022/goog-20231231.htm",
+        "chunks": 259
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0001652044-25-000014",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000014/goog-20241231.htm",
+        "chunks": 260
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0001652044-26-000018",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm",
+        "chunks": 257
+      }
+    ],
+    "GS": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0001193125-22-052682",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/886982/000119312522052682/d192225d10k.htm",
+        "chunks": 722
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0000886982-23-000003",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/886982/000088698223000003/gs-20221231.htm",
+        "chunks": 774
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0000886982-24-000006",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/886982/000088698224000006/gs-20231231.htm",
+        "chunks": 789
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0000886982-25-000005",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/886982/000088698225000005/gs-20241231.htm",
+        "chunks": 792
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0000886982-26-000091",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000091/gs-20251231.htm",
+        "chunks": 781
+      }
+    ],
+    "HD": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0000354950-22-000070",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495022000070/hd-20220130.htm",
+        "chunks": 226
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0000354950-23-000059",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495023000059/hd-20230129.htm",
+        "chunks": 235
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0000354950-24-000062",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/hd-20240128.htm",
+        "chunks": 236
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0000354950-25-000085",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495025000085/hd-20250202.htm",
+        "chunks": 263
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0001628280-26-019436",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
+        "chunks": 260
+      }
+    ],
+    "JPM": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0000019617-22-000272",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/19617/000001961722000272/jpm-20211231.htm",
+        "chunks": 837
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0000019617-23-000231",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/19617/000001961723000231/jpm-20221231.htm",
+        "chunks": 832
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0000019617-24-000225",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/19617/000001961724000225/jpm-20231231.htm",
+        "chunks": 894
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0000019617-25-000270",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/jpm-20241231.htm",
+        "chunks": 874
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0001628280-26-008131",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/jpm-20251231.htm",
+        "chunks": 866
+      }
+    ],
+    "KR": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0001558370-22-004595",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/56873/000155837022004595/kr-20220129x10k.htm",
+        "chunks": 251
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0001558370-23-004767",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/56873/000155837023004767/kr-20230128x10k.htm",
+        "chunks": 252
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0001558370-24-004603",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/56873/000155837024004603/kr-20240203x10k.htm",
+        "chunks": 260
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0001558370-25-004267",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/56873/000155837025004267/kr-20250201x10k.htm",
+        "chunks": 269
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0001104659-26-037723",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/56873/000110465926037723/kr-20260131x10k.htm",
+        "chunks": 265
+      }
+    ],
+    "LOW": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0000060667-22-000038",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066722000038/low-20220128.htm",
+        "chunks": 251
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0000060667-23-000034",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066723000034/low-20230203.htm",
+        "chunks": 258
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0000060667-24-000033",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066724000033/low-20240202.htm",
+        "chunks": 249
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0000060667-25-000049",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/low-20250131.htm",
+        "chunks": 244
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0000060667-26-000029",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm",
+        "chunks": 258
+      }
+    ],
+    "META": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0001326801-22-000018",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000018/fb-20211231.htm",
+        "chunks": 266
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0001326801-23-000013",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680123000013/meta-20221231.htm",
+        "chunks": 285
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0001326801-24-000012",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680124000012/meta-20231231.htm",
+        "chunks": 302
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0001326801-25-000017",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680125000017/meta-20241231.htm",
+        "chunks": 302
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0001628280-26-003942",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm",
+        "chunks": 301
+      }
+    ],
+    "MS": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0000895421-22-000400",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/895421/000089542122000400/ms-20211231.htm",
+        "chunks": 732
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0000895421-23-000284",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/895421/000089542123000284/ms-20221231.htm",
+        "chunks": 744
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0000895421-24-000300",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/895421/000089542124000300/ms-20231231.htm",
+        "chunks": 736
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0000895421-25-000304",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/895421/000089542125000304/ms-20241231.htm",
+        "chunks": 747
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0000895421-26-000086",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/895421/000089542126000086/ms-20251231.htm",
+        "chunks": 741
+      }
+    ],
+    "MSFT": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0001564590-21-039151",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000156459021039151/msft-10k_20210630.htm",
+        "chunks": 267
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0001564590-22-026876",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000156459022026876/msft-10k_20220630.htm",
+        "chunks": 268
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0000950170-23-035122",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm",
+        "chunks": 265
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0000950170-24-087843",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/msft-20240630.htm",
+        "chunks": 272
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0000950170-25-100235",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm",
+        "chunks": 254
+      }
+    ],
+    "NVDA": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0001045810-21-000010",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000010/nvda-20210131.htm",
+        "chunks": 199
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0001045810-22-000036",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm",
+        "chunks": 207
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0001045810-23-000017",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/nvda-20230129.htm",
+        "chunks": 216
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0001045810-24-000029",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/nvda-20240128.htm",
+        "chunks": 227
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0001045810-25-000023",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "chunks": 232
+      }
+    ],
+    "ORCL": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0001564590-21-033616",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1341439/000156459021033616/orcl-10k_20210531.htm",
+        "chunks": 280
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0001564590-22-023675",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1341439/000156459022023675/orcl-10k_20220531.htm",
+        "chunks": 272
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0000950170-23-028914",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017023028914/orcl-20230531.htm",
+        "chunks": 281
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0000950170-24-075605",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017024075605/orcl-20240531.htm",
+        "chunks": 275
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0000950170-25-087926",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+        "chunks": 301
+      }
+    ],
+    "TGT": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0000027419-22-000007",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/27419/000002741922000007/tgt-20220129.htm",
+        "chunks": 260
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0000027419-23-000015",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/27419/000002741923000015/tgt-20230128.htm",
+        "chunks": 251
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0000027419-24-000032",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/27419/000002741924000032/tgt-20240203.htm",
+        "chunks": 257
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0000027419-25-000018",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/27419/000002741925000018/tgt-20250201.htm",
+        "chunks": 254
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0000027419-26-000016",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/27419/000002741926000016/tgt-20260131.htm",
+        "chunks": 280
+      }
+    ],
+    "WMT": [
+      {
+        "fiscal_year": 2021,
+        "accession_number": "0000104169-21-000033",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/104169/000010416921000033/wmt-20210131.htm",
+        "chunks": 251
+      },
+      {
+        "fiscal_year": 2022,
+        "accession_number": "0000104169-22-000012",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/104169/000010416922000012/wmt-20220131.htm",
+        "chunks": 257
+      },
+      {
+        "fiscal_year": 2023,
+        "accession_number": "0000104169-23-000020",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/104169/000010416923000020/wmt-20230131.htm",
+        "chunks": 260
+      },
+      {
+        "fiscal_year": 2024,
+        "accession_number": "0000104169-24-000056",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/104169/000010416924000056/wmt-20240131.htm",
+        "chunks": 264
+      },
+      {
+        "fiscal_year": 2025,
+        "accession_number": "0000104169-25-000021",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/104169/000010416925000021/wmt-20250131.htm",
+        "chunks": 261
+      }
+    ]
+  },
+  "filing_count": 95,
+  "facts_period_end_from": "2019-01-01",
+  "excluded": {
+    "WFC_FY2021": {
+      "chunks": 56,
+      "reason": "Item 7 has 268 characters",
+      "sections": 21,
+      "status": "non_standard"
+    },
+    "WFC_FY2022": {
+      "chunks": 64,
+      "reason": "Item 7 has 268 characters",
+      "sections": 22,
+      "status": "non_standard"
+    },
+    "WFC_FY2023": {
+      "chunks": 63,
+      "reason": "Item 7 has 268 characters",
+      "sections": 23,
+      "status": "non_standard"
+    },
+    "WFC_FY2024": {
+      "chunks": 68,
+      "reason": "Item 7 has 268 characters",
+      "sections": 23,
+      "status": "non_standard"
+    },
+    "WFC_FY2025": {
+      "chunks": 60,
+      "reason": "Item 7 has 268 characters",
+      "sections": 23,
+      "status": "non_standard"
+    }
+  },
+  "sha256": {
+    "chunks/AAPL_FY2021.jsonl.gz": "a18710ed01758c3182daf43a163f7ca3a9d4c73e2ab532e58a3c60b213b9fafb",
+    "chunks/AAPL_FY2022.jsonl.gz": "ef027beb17e55fa806dae8390d871301ed6b36256f986c0ab70b70b47278e418",
+    "chunks/AAPL_FY2023.jsonl.gz": "6ad64842b9fdfc5a4bc19bc8b919afc701c9bcd85b149e5f58634a1a27b8eae8",
+    "chunks/AAPL_FY2024.jsonl.gz": "0768e1af30f2b3dbc42f75adc34e086748ebcd7b774da06179899e0f003ff197",
+    "chunks/AAPL_FY2025.jsonl.gz": "8442c5b135ba2fb54ac1c1ac7d7e76ef9d749b0b461fa4f91b4ca7b2e4317c10",
+    "chunks/AMZN_FY2021.jsonl.gz": "042ceac40fda4262083225dfb34f5809ff66ed20b3afb578f1c61884e62cdd19",
+    "chunks/AMZN_FY2022.jsonl.gz": "ca8e8edb8c6744a48b7b58c8b35abf08de45e405261995d8f50f1db21652a2f3",
+    "chunks/AMZN_FY2023.jsonl.gz": "9b314f6a4bd8d85936040b22691cc2be449df1936892bb8d068be4cc80ccc7b5",
+    "chunks/AMZN_FY2024.jsonl.gz": "e8f161991ed963abb20d144dc18939e18e8bdaa1c234cf6d6289fe12346663e5",
+    "chunks/AMZN_FY2025.jsonl.gz": "a94ea325989e1a0a5faa965dafb2500fff4173d1d2f8cef76f048951251b9677",
+    "chunks/BAC_FY2021.jsonl.gz": "409d17367d3fe7c8302c43fdd20133b45089fb5996d81db801809a67a608e5f3",
+    "chunks/BAC_FY2022.jsonl.gz": "38c3b287e17047d4decc4e3e8cc64c2f57ff607854195780013f5cfb896bb531",
+    "chunks/BAC_FY2023.jsonl.gz": "98d19794354c3439a4393d5e03da1b63563df384c1180c6af379ff3964ee5256",
+    "chunks/BAC_FY2024.jsonl.gz": "c7a3e497aa4fe9f995b51312d104bf2f4e44a4c56f7aa8eb44c2ad5543a7f9a7",
+    "chunks/BAC_FY2025.jsonl.gz": "5842d73b2e86415e79e1babe0afe15d23f306d5cf243da9f94f7dcf2ef703458",
+    "chunks/COST_FY2021.jsonl.gz": "82cbce0a270bec464e983e490e3d4492919d40c1ad5ba19520f5b87db6b0b750",
+    "chunks/COST_FY2022.jsonl.gz": "d7100c2f3e04e73bbaa0a6fdfb035609e322a6cfcca691b672d8b9f6a38113f4",
+    "chunks/COST_FY2023.jsonl.gz": "86d4fa8dd3a54f7b78691c20757aef3d06437b5eb6f4cb0c6a881ae9b98cfde5",
+    "chunks/COST_FY2024.jsonl.gz": "e5e61d8fe45e6f87854c5bce06f1cd131d3df7ab5a9f99076e1220cc1bb3de15",
+    "chunks/COST_FY2025.jsonl.gz": "43260607bf2a54a55de10f693207be479ec5ab9cd687b34b8362ab13370eba61",
+    "chunks/C_FY2021.jsonl.gz": "4d414241966f487493497198e59b3da93853f5c853ee27c2a351bf29b152b83c",
+    "chunks/C_FY2022.jsonl.gz": "cd615d6f1e4e3879ff3c4ba7ec5318b7fb7f9565f842e4bc1ea37c103706808e",
+    "chunks/C_FY2023.jsonl.gz": "922ceb8e68c8431103367d8517ce4d50ee792c239a059cb2ef488fe03b76a06e",
+    "chunks/C_FY2024.jsonl.gz": "ddac2407ce025e3adbb48c105ea92df356f2c8cba8615a3dfee116e08ae27778",
+    "chunks/C_FY2025.jsonl.gz": "2b8003e10c057cbf81406fcc554e0a2db4cc5e4d5b91f5b556395c7a597c7b3a",
+    "chunks/DG_FY2021.jsonl.gz": "9c2bd63d62fc330adca8cf120652a295039a1a057e5457d77dc2b6e71fd1a975",
+    "chunks/DG_FY2022.jsonl.gz": "2c4bac8b422bab4cada75996b4dd6a083c8916ed9dbc02fc38872fde8b5a2bbb",
+    "chunks/DG_FY2023.jsonl.gz": "a9dd5f18326d028725380290bcc2ce5663c5293dc95e9d080b4263ca8e10a9f1",
+    "chunks/DG_FY2024.jsonl.gz": "37592d5e8a07386cd30a00db0ae9f348827700052a8c149de9eb9ed73c7c2696",
+    "chunks/DG_FY2025.jsonl.gz": "0156afa9d52064123f619977cc4cc2e8f632474c3707fb451bb874aefe6fb7fa",
+    "chunks/GOOGL_FY2021.jsonl.gz": "bb88399579c556572c059f38e907c68fb7bc284b464616aaec216f336f844541",
+    "chunks/GOOGL_FY2022.jsonl.gz": "f848a918dc00b8a53786550f685b06643601b8b7969d9aca97f423f63afac4ab",
+    "chunks/GOOGL_FY2023.jsonl.gz": "f7d85a34c66a6b821f525299729c63430c0d9a878b787b670d1f24ea59336244",
+    "chunks/GOOGL_FY2024.jsonl.gz": "15fc7e389395a18e387f6c17f749aee64c189a4c4f4c8d13df8b405ff74bafae",
+    "chunks/GOOGL_FY2025.jsonl.gz": "1568a306026db4b4c47e2353d8e0b69cc1c8dfc228facf971c0cd91f810b3a60",
+    "chunks/GS_FY2021.jsonl.gz": "0f9f2c0a0d17eac243121a8a90dd0705592b995195eb6c0b8c380c20432b50f6",
+    "chunks/GS_FY2022.jsonl.gz": "8bf678335ad47229a150742d9e5f2a2d11af5d59b255019a07bca35dff88e7d3",
+    "chunks/GS_FY2023.jsonl.gz": "1b4e17e7994a85d643f9878f59661479cffe9f3d353a29fbb6a1caf1b89e09f2",
+    "chunks/GS_FY2024.jsonl.gz": "965f9b97b6300ae944e9a1b870878e867844dc2cba9cb430934d1934af76dbd2",
+    "chunks/GS_FY2025.jsonl.gz": "d4ddc3d56a6b1d3a66b6d01171111c34f13b43a8d9f0133f9479d4120409d468",
+    "chunks/HD_FY2021.jsonl.gz": "7f160e0cc33c37d236dbd320d2be0d6c032cd74b8eb3f7cf049fe54c4afdb803",
+    "chunks/HD_FY2022.jsonl.gz": "50acc1cab874a9dba6415229ded109b90f912f4964fd4e46d853fe9020173903",
+    "chunks/HD_FY2023.jsonl.gz": "69e39070402d1953bc057524189d803289a81ccd4cf7834a77d52b7c5c357d1a",
+    "chunks/HD_FY2024.jsonl.gz": "032a2202a421f7351e3945e98a704a0cb81748afaea8501cc9cf95b293aeb386",
+    "chunks/HD_FY2025.jsonl.gz": "ae54094df5006d200652db135daf7ebfba8a9e07bbc89f4f268cf0133b752915",
+    "chunks/JPM_FY2021.jsonl.gz": "f3155de3d84f95b0ad15dd9e936aa3ad5f50e2006876b77b5136a3b8830b5a93",
+    "chunks/JPM_FY2022.jsonl.gz": "ebe6f0d312237e7edfc92653c8042063323bde488a638d3672eaa96888fac280",
+    "chunks/JPM_FY2023.jsonl.gz": "7f1d748451921ca3defeca1f17e74abe32c800d4f3b3d838f27314ecd138ed87",
+    "chunks/JPM_FY2024.jsonl.gz": "2090d6c7ba54b361919bb00aec688e1b08558e191f00eeb64e18153847611056",
+    "chunks/JPM_FY2025.jsonl.gz": "0f49a46528b9ae7ac03146324ff08a9d0a0076ad61781b8d7c67b1c08c0e5e76",
+    "chunks/KR_FY2021.jsonl.gz": "76803a3887f8a672489c8291f5ec3f06e698f275dd85ae02a295760354656c59",
+    "chunks/KR_FY2022.jsonl.gz": "863b405a5dc400b7248d5b0a4a02b7f498859e2b282720fc9515864804222c6f",
+    "chunks/KR_FY2023.jsonl.gz": "df78faaa46f51beb4663a9d5cf52881b2993516cabe1deac61c1901f2895fe6a",
+    "chunks/KR_FY2024.jsonl.gz": "b9e4b47e8e5653afb97e13d2e0a11f33ef746ac23215bfb0ddfb991156e474df",
+    "chunks/KR_FY2025.jsonl.gz": "c3543ff98629c6523439077c1a33503f0d95c4e557de73ec0e19af2ea337cd93",
+    "chunks/LOW_FY2021.jsonl.gz": "a16270c645fcf1006a75ebda38a21cb338cc4fa875cffc1dbabfae7301e146af",
+    "chunks/LOW_FY2022.jsonl.gz": "1f676d026ba612448245fa6a21ffc4b0ceded06daf22a27df09a68f794f9fada",
+    "chunks/LOW_FY2023.jsonl.gz": "3acdb5ca335a46032b1927a3364bdfc92348754ba4d2d0c91da79332d2ee8c48",
+    "chunks/LOW_FY2024.jsonl.gz": "3ec189e159395f602bc6dd9190ae297457b3c5be1affd9dbf6138fed0d360836",
+    "chunks/LOW_FY2025.jsonl.gz": "93c7156af31ef5f08b9441a10fc4baf5bdd191ed5498a591fd76ecfc9621e5c3",
+    "chunks/META_FY2021.jsonl.gz": "d67c99d317d509ad15ebf2dc34165ff845c3ed69d30d6122e28526016be028ff",
+    "chunks/META_FY2022.jsonl.gz": "ac9fc74eabb198b08da3b185c3ac6f436481d291ade38a354fa7226cf180d3a8",
+    "chunks/META_FY2023.jsonl.gz": "d2409a7383775f3d5da083cf3aa5aa909fb5f9ec9c265849171949a669ecafa2",
+    "chunks/META_FY2024.jsonl.gz": "300e37aed18292f6cf73db0cf2e14101513af7ba0ef13ca313e8a30f701fe919",
+    "chunks/META_FY2025.jsonl.gz": "ee0af88bf4d85369dfb126ed3eacf88159f84ce46bc9b18c796ff8e69f2147ed",
+    "chunks/MSFT_FY2021.jsonl.gz": "304d1761e43dc89dc8826a8fc21938e7599500870447cff33c6881b91561744f",
+    "chunks/MSFT_FY2022.jsonl.gz": "f1865836ce6d43e8d77a1d272396de28f91c89769a50e9df0c3ef636c8b037a3",
+    "chunks/MSFT_FY2023.jsonl.gz": "52f135cfdf07ce9aa6a9b06344ef83aecb74b82ba38254bcfc326a4e107ae3bb",
+    "chunks/MSFT_FY2024.jsonl.gz": "fdcb0d2bbcfba6672d176a65dc9a4035da95aa6aa70ee43137f5bde1dab915b4",
+    "chunks/MSFT_FY2025.jsonl.gz": "5a9fa4e0464068ea4d4ff0360a721c6043b7e671f24ccac2e53b8fae069f9ee1",
+    "chunks/MS_FY2021.jsonl.gz": "45db84dd1a5e16f0d181eab8bd24b4f01f5d4c513c9b3825aaa2c670696fa90f",
+    "chunks/MS_FY2022.jsonl.gz": "ddfe4a1c70a07bfbf271ee65b3cfc9b4d2bbe1782c0257ed829634760370c25e",
+    "chunks/MS_FY2023.jsonl.gz": "dfe4f41538c282dd04be9c2360d429abd5deaf3c86e1a7bd8866da97d6fb09ca",
+    "chunks/MS_FY2024.jsonl.gz": "7d5799f5fd5937e3c34ceb206bbfb99ecc056703768127b212d2beffc40f9e17",
+    "chunks/MS_FY2025.jsonl.gz": "b79879a0f1e004b4f19f31b9b0b5700c8e745ec507902e1ca3c29b5b6db70c6d",
+    "chunks/NVDA_FY2021.jsonl.gz": "d3c18740404c9c45428cd26a3d41b3ba0b69db52ac0e51e1ff0eb3d98a3a33ed",
+    "chunks/NVDA_FY2022.jsonl.gz": "bbd35ce8a0226a935132c9a249d4370e12bfea1986421de59328efc924388808",
+    "chunks/NVDA_FY2023.jsonl.gz": "0b2b462bd3a8691a4d64776384e08c329898d14d91fe57a6d01b8ae42ee905b9",
+    "chunks/NVDA_FY2024.jsonl.gz": "21926d32f6ea3ff05a87056b7afdccdcdbae71033edfff168581a2fea9f461ad",
+    "chunks/NVDA_FY2025.jsonl.gz": "8de9e59d03d749d9e89740574b10591f06e4a157d7f80a303fd0c30f19b737e8",
+    "chunks/ORCL_FY2021.jsonl.gz": "d9299cb75673b95ccbeb96bf63cadf68fee3199e2d8ca61ccd281c9e08c1ce32",
+    "chunks/ORCL_FY2022.jsonl.gz": "a0700205b3ddb7dcc9e09d4c90346d945f3d88630f12338c9dc584551e459c2e",
+    "chunks/ORCL_FY2023.jsonl.gz": "1c272cbc71fba00e98012e9f3f738f2729a5068cfa72149a76cca447c9737201",
+    "chunks/ORCL_FY2024.jsonl.gz": "18b9b9fcf8ec10beeffd3f9dfb2cf1275cc39725535aabd2a8e8eaed12e8d5c6",
+    "chunks/ORCL_FY2025.jsonl.gz": "e51e1fb808eae8ac77953a85dc01f0d05bd75bb134327eae440ca76a40401d7e",
+    "chunks/TGT_FY2021.jsonl.gz": "534dc1ecb965499a7d4db94cfbab8cf70c68bfd6ecc8482046acc79aa1ee0907",
+    "chunks/TGT_FY2022.jsonl.gz": "f306ac05474ecaf691125e3b1646577ea5eea1ecb502eb60712f6b60f1c8b298",
+    "chunks/TGT_FY2023.jsonl.gz": "d9d8d2ccd232597f36ee3ee969e22a3f8c3536bbcb6ee4a625ff1c7d41c49f1a",
+    "chunks/TGT_FY2024.jsonl.gz": "d2c7faf11f0b36be344dde77a148c4a595919dac12ca39312afdb8c25a2689dd",
+    "chunks/TGT_FY2025.jsonl.gz": "ead04042d3d02ec22117d5b1c44896815be66a43b18038e8acf7ae5848b756f8",
+    "chunks/WMT_FY2021.jsonl.gz": "5f418bcbf0d880e9757a8abd3832d3b54d183dd7afabfea6918bb92badd7871e",
+    "chunks/WMT_FY2022.jsonl.gz": "2ccd668ba50d32c0702abb23c3438d34c62cac0484736aeb2f77e3b86b9c5bf7",
+    "chunks/WMT_FY2023.jsonl.gz": "cb4827a2a1aabd3d3891001337cf7f16c16d7a57d768de7919122ddfd340a195",
+    "chunks/WMT_FY2024.jsonl.gz": "ee7b363710c2cc29581a9d2d1a5099c87d5c48984310fcb15c542bc83c33e4d8",
+    "chunks/WMT_FY2025.jsonl.gz": "5d7905688a1f4cb78f91c52031040076537758a0c66d9a7229b52e4bcecec84d",
+    "facts/AAPL.jsonl.gz": "2e717fc8879809ff2c3a34bf1ab1775acf3dbd6a0dd1d7d4c62decd6f4eb048a",
+    "facts/AMZN.jsonl.gz": "05dd66b69e3dfbe35798d510b0e063b2305599413fad9edbf5e1c5eba8a20739",
+    "facts/BAC.jsonl.gz": "36b11262bc8148143d93423f69c0e8c8503153b76a871bc4accf796c048d6e4d",
+    "facts/C.jsonl.gz": "4243578fbf8ca7a262dbaf92e5a7f05643f5132e6beb0fd443948bb9111cb847",
+    "facts/COST.jsonl.gz": "ba5cd9a0d02292678fe0475767d6f5229524e052de9d996280da183f2d47a1a5",
+    "facts/DG.jsonl.gz": "7c1006fb33dfc1fa3d4653b7b2ae6d1fb5d8aa30e7ab189db6a4e0db7cc7996e",
+    "facts/GOOGL.jsonl.gz": "f4789ec4929c9c50d87b6dcb3dc2f5aee6297d45fb0085f0ef85df979a55c0a5",
+    "facts/GS.jsonl.gz": "1daa62e611487e82ff0e4e741b55e60472bcda1a835c4e4f1a98395f046bed38",
+    "facts/HD.jsonl.gz": "944f11851171c007f4fa10a1090838989299052404ba6d819efd12476b8773d7",
+    "facts/JPM.jsonl.gz": "5bc20c8ac5eaaf7dfa162fab99076271b7b5e6681a19ce40878f08684b69fe02",
+    "facts/KR.jsonl.gz": "364384f9f419a3bcdee5c4481340ec7bdb619a9415580b45e3bb55ccce8b5d12",
+    "facts/LOW.jsonl.gz": "19324b8cc8c3332a73afbfd702c44bf3fa5244b5eb9cefc8a94b6001065e7c1f",
+    "facts/META.jsonl.gz": "77041ec86bda6bb7730c5eecf6a272f639c44e11db11e690df0f5fdcaf6739fb",
+    "facts/MS.jsonl.gz": "a3b0127b6eb4ce16b511a7d1c2b55783cfde91e9430dd9cdeaf8d476127b81c9",
+    "facts/MSFT.jsonl.gz": "2fb61254fefd05e0b1775accdc6eebe9203b2f36d910fb83a7e6f5ad5f932df0",
+    "facts/NVDA.jsonl.gz": "30558d73d305407d563bfca540d086ca231e3d15c73c1a50106a84cc78e35e62",
+    "facts/ORCL.jsonl.gz": "7302f596e6f73b761d1efea83a4c081769c0d5f74a0c79016dbf84a24a236510",
+    "facts/TGT.jsonl.gz": "e5a9b4c4ca3858eb20f32d1fcdca2e62a1091fa9bd05b2c58d04eb965359c525",
+    "facts/WMT.jsonl.gz": "1b70ec4d8b969f49e16a874546493469634fd12c773f2f39dfb54a6bc2727d29"
+  }
+}
